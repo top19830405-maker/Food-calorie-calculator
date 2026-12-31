@@ -1,0 +1,929 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>熱量計算機｜上班中餐 & 夜班專用</title>
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="熱量計算機" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#e5e7eb" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='44' fill='%23fef3c7' stroke='%23171717' stroke-width='12'/%3E%3Cpath d='M48 76 L56 38 L84 62 Q96 58 108 62 L136 38 L144 76 Q156 96 148 124 Q138 152 96 152 Q54 152 44 124 Q36 96 48 76 Z' fill='%23ffffff' stroke='%23171717' stroke-width='10' stroke-linejoin='round'/%3E%3Ccircle cx='76' cy='104' r='7' fill='%23171717'/%3E%3Ccircle cx='116' cy='104' r='7' fill='%23171717'/%3E%3Cpath d='M88 118 Q96 126 104 118' fill='none' stroke='%23171717' stroke-width='7' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='44' fill='%23fef3c7' stroke='%23171717' stroke-width='12'/%3E%3Cpath d='M48 76 L56 38 L84 62 Q96 58 108 62 L136 38 L144 76 Q156 96 148 124 Q138 152 96 152 Q54 152 44 124 Q36 96 48 76 Z' fill='%23ffffff' stroke='%23171717' stroke-width='10' stroke-linejoin='round'/%3E%3Ccircle cx='76' cy='104' r='7' fill='%23171717'/%3E%3Ccircle cx='116' cy='104' r='7' fill='%23171717'/%3E%3Cpath d='M88 118 Q96 126 104 118' fill='none' stroke='%23171717' stroke-width='7' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22%E7%86%B1%E9%87%8F%E8%A8%88%E7%AE%97%E6%A9%9F%22%2C%22short_name%22%3A%22%E7%86%B1%E9%87%8F%E8%A8%88%E7%AE%97%E6%A9%9F%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23e5e7eb%22%2C%22theme_color%22%3A%22%23e5e7eb%22%7D" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
+    html, body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      overscroll-behavior: none;
+    }
+
+    /* 淡灰色底 + 6 款不同表情小貓頭背景圖樣 */
+    .cat-wallpaper {
+      background-color: #e6e8ec;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240' viewBox='0 0 240 240'%3E%3Cg fill='none' stroke='%231f2937' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round' opacity='0.14'%3E%3C!-- 1. 虎斑笑臉貓 --%3E%3Cg transform='translate(14,14) rotate(-6 30 30)'%3E%3Cpath d='M12 22 L15 8 L26 17 Q32 15 38 17 L49 8 L52 22 Q57 32 52 44 Q46 54 32 54 Q18 54 12 44 Q7 32 12 22 Z' fill='%23ffffff' fill-opacity='0.55'/%3E%3Cpath d='M28 17 L28 23 M32 16 L32 23 M36 17 L36 23'/%3E%3Ccircle cx='23' cy='34' r='2.2' fill='%231f2937'/%3E%3Ccircle cx='41' cy='34' r='2.2' fill='%231f2937'/%3E%3Cpath d='M27 41 Q30 44 32 41 Q34 44 37 41'/%3E%3Cpath d='M6 34 L13 35 M6 39 L13 39 M51 35 L58 34 M51 39 L58 39'/%3E%3C/g%3E%3C!-- 2. 眨眼賓士貓 --%3E%3Cg transform='translate(94,20) rotate(7 30 30)'%3E%3Cpath d='M12 22 L15 8 L26 17 Q32 15 38 17 L49 8 L52 22 Q57 32 52 44 Q46 54 32 54 Q18 54 12 44 Q7 32 12 22 Z' fill='%23ffffff' fill-opacity='0.55'/%3E%3Cpath d='M14 20 Q24 22 30 16 L15 8 Z' fill='%231f2937' fill-opacity='0.45'/%3E%3Ccircle cx='23' cy='34' r='2.2' fill='%231f2937'/%3E%3Cpath d='M38 34 Q41 31 44 34'/%3E%3Cpath d='M29 41 L32 43 L35 41'/%3E%3Cpath d='M7 36 L14 36 M50 36 L57 36'/%3E%3C/g%3E%3C!-- 3. 瞇眼打盹貓 --%3E%3Cg transform='translate(172,14) rotate(-8 30 30)'%3E%3Cpath d='M12 22 L15 8 L26 17 Q32 15 38 17 L49 8 L52 22 Q57 32 52 44 Q46 54 32 54 Q18 54 12 44 Q7 32 12 22 Z' fill='%23ffffff' fill-opacity='0.55'/%3E%3Cpath d='M19 34 Q23 38 27 34 M37 34 Q41 38 45 34'/%3E%3Ccircle cx='32' cy='40' r='1.6' fill='%231f2937'/%3E%3Cpath d='M29 44 Q32 46 35 44'/%3E%3C/g%3E%3C!-- 4. 圓眼驚訝貓 --%3E%3Cg transform='translate(28,128) rotate(8 30 30)'%3E%3Cpath d='M12 22 L15 8 L26 17 Q32 15 38 17 L49 8 L52 22 Q57 32 52 44 Q46 54 32 54 Q18 54 12 44 Q7 32 12 22 Z' fill='%23ffffff' fill-opacity='0.55'/%3E%3Ccircle cx='23' cy='33' r='3.2'/%3E%3Ccircle cx='41' cy='33' r='3.2'/%3E%3Ccircle cx='32' cy='43' r='2.5'/%3E%3Cpath d='M7 33 L13 34 M51 34 L57 33'/%3E%3C/g%3E%3C!-- 5. 眼鏡酷酷貓 --%3E%3Cg transform='translate(106,132) rotate(-5 30 30)'%3E%3Cpath d='M12 22 L15 8 L26 17 Q32 15 38 17 L49 8 L52 22 Q57 32 52 44 Q46 54 32 54 Q18 54 12 44 Q7 32 12 22 Z' fill='%23ffffff' fill-opacity='0.55'/%3E%3Ccircle cx='23' cy='33' r='5.5'/%3E%3Ccircle cx='41' cy='33' r='5.5'/%3E%3Cpath d='M28.5 33 L35.5 33'/%3E%3Cpath d='M28 43 Q32 45 36 42'/%3E%3C/g%3E%3C!-- 6. 呆萌三花貓 --%3E%3Cg transform='translate(178,124) rotate(6 30 30)'%3E%3Cpath d='M12 22 L15 8 L26 17 Q32 15 38 17 L49 8 L52 22 Q57 32 52 44 Q46 54 32 54 Q18 54 12 44 Q7 32 12 22 Z' fill='%23ffffff' fill-opacity='0.55'/%3E%3Cpath d='M38 17 L49 8 L52 22 Q45 24 38 17 Z' fill='%231f2937' fill-opacity='0.35'/%3E%3Ccircle cx='23' cy='34' r='2' fill='%231f2937'/%3E%3Ccircle cx='41' cy='34' r='2' fill='%231f2937'/%3E%3Cpath d='M27 42 Q32 46 37 42'/%3E%3Cpath d='M17 39 L20 39 M44 39 L47 39'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+    }
+
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type="number"] {
+      -moz-appearance: textfield;
+    }
+
+    /* 3D 立體漸層食物按鍵 */
+    .key-3d {
+      border: 2.5px solid #171717;
+      box-shadow: 0 4px 0 #171717, inset 0 2px 0 rgba(255, 255, 255, 0.72);
+      transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.12s ease;
+    }
+    .key-3d:hover {
+      filter: brightness(1.03);
+    }
+    .key-3d:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #171717, inset 0 1px 0 rgba(255, 255, 255, 0.45);
+    }
+
+    /* 依分類的漸層色彩 */
+    .key-lunch {
+      background: linear-gradient(165deg, #fffbeb 0%, #fde68a 52%, #fbbf24 100%);
+    }
+    .key-night {
+      background: linear-gradient(165deg, #eef2ff 0%, #c7d2fe 52%, #a5b4fc 100%);
+    }
+    .key-drink {
+      background: linear-gradient(165deg, #ecfeff 0%, #a5f3fc 52%, #67e8f9 100%);
+    }
+    .key-custom {
+      background: linear-gradient(165deg, #fdf2f8 0%, #fbcfe8 52%, #f9a8d4 100%);
+    }
+
+    /* 3D 操作鍵 */
+    .btn-3d {
+      border: 2.5px solid #171717;
+      box-shadow: 0 3px 0 #171717, inset 0 1.5px 0 rgba(255, 255, 255, 0.65);
+      transition: transform 0.08s ease, box-shadow 0.08s ease;
+    }
+    .btn-3d:active {
+      transform: translateY(2.5px);
+      box-shadow: 0 0.5px 0 #171717;
+    }
+
+    .key-flash {
+      animation: popFlash 0.25s ease-out;
+    }
+    @keyframes popFlash {
+      0% { transform: translateY(3px) scale(0.96); filter: brightness(1.14); }
+      100% { transform: translateY(0) scale(1); filter: brightness(1); }
+    }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .safe-top { padding-top: max(0.5rem, env(safe-area-inset-top)); }
+    .safe-bottom { padding-bottom: max(0.625rem, env(safe-area-inset-bottom)); }
+  </style>
+</head>
+<body class="cat-wallpaper text-neutral-900 h-[100dvh] flex flex-col overflow-hidden select-none">
+
+  <!-- Top Header -->
+  <header class="shrink-0 bg-white/92 backdrop-blur-xs border-b-[3px] border-neutral-900 px-2.5 pb-2 safe-top shadow-xs">
+    <div class="max-w-2xl mx-auto flex items-center justify-between gap-2">
+      <div class="flex items-center gap-1.5 sm:gap-2 min-w-0">
+        <button id="catSyncBtn" type="button" aria-label="同步設定" class="w-7 h-7 rounded-lg bg-gradient-to-br from-amber-200 to-amber-400 border-2 border-neutral-900 flex items-center justify-center text-sm shrink-0 shadow-[0_2px_0_#171717] active:translate-y-[1.5px] active:shadow-none transition cursor-pointer">🐱</button>
+        <h1 class="text-sm sm:text-base font-black tracking-tight text-neutral-900 truncate">熱量計算機</h1>
+        <span id="liveClock" class="text-xs font-mono font-extrabold text-neutral-900 bg-neutral-100 border-2 border-neutral-900 px-2 py-0.5 rounded-lg tabular-nums shrink-0 shadow-[0_2px_0_#171717]">--:--</span>
+      </div>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="openCustomBtn" type="button" class="btn-3d text-xs font-extrabold px-2.5 py-1 rounded-lg bg-gradient-to-b from-pink-100 to-pink-200 text-neutral-900">
+          + 自訂
+        </button>
+        <button id="openPwaBtn" type="button" class="btn-3d text-xs font-extrabold px-2.5 py-1 rounded-lg bg-gradient-to-b from-emerald-200 to-emerald-400 text-neutral-900">
+          📲 主畫面
+        </button>
+      </div>
+    </div>
+
+    <!-- Category Filter Bar -->
+    <div id="categoryBar" class="max-w-2xl mx-auto flex items-center gap-1.5 mt-2 overflow-x-auto no-scrollbar pb-0.5">
+      <button type="button" data-cat="all" class="cat-btn shrink-0 text-xs font-extrabold px-3 py-1 rounded-full border-2 border-neutral-900 shadow-[0_2px_0_#171717] transition bg-neutral-900 text-white">全部</button>
+      <button type="button" data-cat="lunch" class="cat-btn shrink-0 text-xs font-extrabold px-3 py-1 rounded-full border-2 border-neutral-900 shadow-[0_2px_0_#171717] transition bg-gradient-to-b from-amber-100 to-amber-300 text-neutral-900">☀️ 上班中餐</button>
+      <button type="button" data-cat="night" class="cat-btn shrink-0 text-xs font-extrabold px-3 py-1 rounded-full border-2 border-neutral-900 shadow-[0_2px_0_#171717] transition bg-gradient-to-b from-indigo-100 to-indigo-300 text-neutral-900">🌙 夜班上班</button>
+      <button type="button" data-cat="drink" class="cat-btn shrink-0 text-xs font-extrabold px-3 py-1 rounded-full border-2 border-neutral-900 shadow-[0_2px_0_#171717] transition bg-gradient-to-b from-cyan-100 to-cyan-300 text-neutral-900">🥤 飲品水果</button>
+    </div>
+  </header>
+
+  <!-- 4-Column Calculator Keypad -->
+  <main class="flex-1 overflow-y-auto px-2 py-2.5">
+    <div id="keypadGrid" class="max-w-2xl mx-auto grid grid-cols-4 gap-2 sm:gap-2.5 pb-3"></div>
+  </main>
+
+  <!-- Sticky Bottom Calculator Display & Editable Output -->
+  <section class="shrink-0 bg-neutral-100/95 backdrop-blur-xs border-t-[3px] border-neutral-900 px-2.5 pt-2 safe-bottom shadow-[0_-6px_20px_rgba(0,0,0,0.12)]">
+    <div class="max-w-2xl mx-auto space-y-1.5">
+      <!-- Live Totals + Format Toggle -->
+      <div class="flex items-center justify-between gap-2 text-[11px] sm:text-xs">
+        <div class="flex items-center gap-1.5 sm:gap-2.5 flex-wrap tabular-nums">
+          <span class="font-black text-neutral-700">合計</span>
+          <span class="px-1.5 py-0.5 rounded-md bg-emerald-200 border border-neutral-900 font-black text-neutral-900"><span id="totKcal">0</span> 卡</span>
+          <span class="font-extrabold text-blue-800">蛋 <span id="totP">0</span>g</span>
+          <span class="font-extrabold text-amber-800">脂 <span id="totF">0</span>g</span>
+          <span class="font-extrabold text-rose-700">碳 <span id="totC">0</span>g</span>
+        </div>
+        <button id="toggleFormatBtn" type="button" class="shrink-0 text-[11px] font-extrabold px-2 py-0.5 rounded-md bg-white hover:bg-neutral-200 text-neutral-900 border-2 border-neutral-900 shadow-[0_2px_0_#171717] active:translate-y-[1px] transition">
+          格式：逐行
+        </button>
+      </div>
+
+      <!-- Editable Textarea (Auto-populated + Manual Input) -->
+      <textarea
+        id="outputArea"
+        rows="3"
+        class="w-full bg-white text-neutral-900 border-[2.5px] border-neutral-900 focus:outline-none focus:ring-2 focus:ring-amber-400 rounded-xl px-2.5 py-2 text-xs sm:text-sm font-mono font-semibold leading-relaxed resize-none select-text shadow-[inset_0_2px_4px_rgba(0,0,0,0.08)]"
+        placeholder="點第一顆食物會鎖定時間，後面點的食物不再重複時間；也可直接在此手動輸入或修改..."
+      ></textarea>
+
+      <!-- Action Keys -->
+      <div class="grid grid-cols-4 gap-2">
+        <button id="undoBtn" type="button" class="btn-3d col-span-1 py-2 rounded-xl bg-gradient-to-b from-white to-neutral-200 text-neutral-900 text-xs font-black">
+          ⌫ 復原
+        </button>
+        <button id="clearBtn" type="button" class="btn-3d col-span-1 py-2 rounded-xl bg-gradient-to-b from-rose-200 to-rose-400 text-neutral-900 text-xs font-black">
+          C 清空
+        </button>
+        <button id="copyBtn" type="button" class="btn-3d col-span-2 py-2 rounded-xl bg-gradient-to-b from-emerald-300 to-emerald-500 text-neutral-900 text-xs sm:text-sm font-black">
+          📋 複製貼到筆記
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed top-14 left-1/2 -translate-x-1/2 z-50 px-3.5 py-2 rounded-full bg-neutral-900 text-amber-300 border-2 border-amber-300 text-xs font-extrabold shadow-xl opacity-0 pointer-events-none transition-opacity duration-200 whitespace-nowrap"></div>
+
+  <!-- Add Custom Food Modal -->
+  <div id="customModal" class="fixed inset-0 z-40 bg-black/50 backdrop-blur-xs hidden items-center justify-center p-4">
+    <div class="bg-white border-[3px] border-neutral-900 shadow-[0_6px_0_#171717] rounded-2xl w-full max-w-sm p-4 space-y-3">
+      <div class="flex items-center justify-between">
+        <h2 class="text-sm font-black text-neutral-900">🐱 新增自訂食物按鍵</h2>
+        <button id="closeCustomBtn" type="button" class="text-neutral-600 hover:text-black text-xl font-black leading-none px-1">&times;</button>
+      </div>
+      <form id="customForm" class="space-y-2.5 text-xs">
+        <div>
+          <label class="block text-neutral-700 font-bold mb-1">食物短名稱（建議 2–6 字）</label>
+          <input id="cfName" type="text" required maxlength="12" placeholder="例：茶葉蛋、地瓜粥" class="w-full bg-neutral-50 border-2 border-neutral-900 rounded-lg px-2.5 py-2 text-neutral-900 font-semibold focus:outline-none focus:bg-white select-text" />
+        </div>
+        <div class="grid grid-cols-3 gap-2">
+          <div>
+            <label class="block text-neutral-700 font-bold mb-1">分類</label>
+            <select id="cfCat" class="w-full bg-neutral-50 border-2 border-neutral-900 rounded-lg px-2 py-2 text-neutral-900 font-semibold focus:outline-none">
+              <option value="lunch">上班中餐</option>
+              <option value="night">夜班上班</option>
+              <option value="drink">飲品水果</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-neutral-700 font-bold mb-1">預設重量</label>
+            <input id="cfWeight" type="number" step="any" min="0.1" required value="100" class="w-full bg-neutral-50 border-2 border-neutral-900 rounded-lg px-2 py-2 text-neutral-900 font-semibold focus:outline-none select-text" />
+          </div>
+          <div>
+            <label class="block text-neutral-700 font-bold mb-1">單位</label>
+            <select id="cfUnit" class="w-full bg-neutral-50 border-2 border-neutral-900 rounded-lg px-2 py-2 text-neutral-900 font-semibold focus:outline-none">
+              <option value="g">g</option>
+              <option value="ml">ml</option>
+              <option value="份">份</option>
+              <option value="顆">顆</option>
+              <option value="個">個</option>
+              <option value="杯">杯</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-cols-4 gap-1.5">
+          <div>
+            <label class="block text-emerald-700 font-extrabold mb-1">熱量</label>
+            <input id="cfKcal" type="number" step="any" min="0" required placeholder="kcal" class="w-full bg-neutral-50 border-2 border-neutral-900 rounded-lg px-2 py-1.5 text-neutral-900 font-semibold focus:outline-none select-text" />
+          </div>
+          <div>
+            <label class="block text-blue-700 font-extrabold mb-1">蛋白(g)</label>
+            <input id="cfP" type="number" step="any" min="0" required placeholder="0" class="w-full bg-neutral-50 border-2 border-neutral-900 rounded-lg px-2 py-1.5 text-neutral-900 font-semibold focus:outline-none select-text" />
+          </div>
+          <div>
+            <label class="block text-amber-700 font-extrabold mb-1">脂肪(g)</label>
+            <input id="cfF" type="number" step="any" min="0" required placeholder="0" class="w-full bg-neutral-50 border-2 border-neutral-900 rounded-lg px-2 py-1.5 text-neutral-900 font-semibold focus:outline-none select-text" />
+          </div>
+          <div>
+            <label class="block text-rose-700 font-extrabold mb-1">碳水(g)</label>
+            <input id="cfC" type="number" step="any" min="0" required placeholder="0" class="w-full bg-neutral-50 border-2 border-neutral-900 rounded-lg px-2 py-1.5 text-neutral-900 font-semibold focus:outline-none select-text" />
+          </div>
+        </div>
+        <button type="submit" class="btn-3d w-full py-2.5 rounded-xl bg-gradient-to-b from-emerald-300 to-emerald-500 text-neutral-900 font-black text-xs mt-1">
+          儲存並加入計算機
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Add to Home Screen Guide Modal -->
+  <div id="pwaModal" class="fixed inset-0 z-40 bg-black/50 backdrop-blur-xs hidden items-center justify-center p-4">
+    <div class="bg-white border-[3px] border-neutral-900 shadow-[0_6px_0_#171717] rounded-2xl w-full max-w-sm p-4 space-y-3 text-xs leading-relaxed">
+      <div class="flex items-center justify-between">
+        <h2 class="text-sm font-black text-neutral-900">📲 拉到手機主畫面變 App 按鈕</h2>
+        <button id="closePwaBtn" type="button" class="text-neutral-600 hover:text-black text-xl font-black leading-none px-1">&times;</button>
+      </div>
+      <div class="space-y-2 text-neutral-700">
+        <div class="bg-amber-50 border-2 border-neutral-900 rounded-xl p-2.5">
+          <p class="font-black text-neutral-900 mb-1">步驟 1：取得固定網址</p>
+          <p>按下方「下載網頁檔」存成 <code class="font-bold text-emerald-700 bg-white px-1 rounded border border-neutral-300">index.html</code>，拖進免費靜態空間（如 Cloudflare Pages、Netlify Drop 或 GitHub Pages）即可獲得專屬 HTTPS 網址。</p>
+        </div>
+        <div class="bg-cyan-50 border-2 border-neutral-900 rounded-xl p-2.5">
+          <p class="font-black text-neutral-900 mb-1">步驟 2：加入手機主畫面</p>
+          <p><strong class="text-neutral-900">iPhone (Safari)：</strong>開啟網址 → 點下方「分享」圖示 → 選「加入主畫面」。</p>
+          <p class="mt-1"><strong class="text-neutral-900">Android (Chrome)：</strong>開啟網址 → 點右上角「⋮」→ 選「加到主畫面 / 安裝應用程式」。</p>
+        </div>
+      </div>
+      <div class="flex gap-2 pt-1">
+        <button id="downloadHtmlBtn" type="button" class="btn-3d flex-1 py-2 rounded-xl bg-gradient-to-b from-emerald-300 to-emerald-500 text-neutral-900 font-black">
+          ⬇ 下載網頁檔 (index.html)
+        </button>
+        <button id="closePwaBtn2" type="button" class="btn-3d px-3.5 py-2 rounded-xl bg-gradient-to-b from-white to-neutral-200 text-neutral-900 font-black">
+          關閉
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hidden Cat Sync Modal (PIN: 0405) -->
+  <div id="syncModal" class="fixed inset-0 z-50 bg-black/55 backdrop-blur-xs hidden items-center justify-center p-4">
+    <div class="bg-white border-[3px] border-neutral-900 shadow-[0_6px_0_#171717] rounded-2xl w-full max-w-sm p-4 space-y-3 text-xs">
+      <div class="flex items-center justify-between">
+        <h2 class="text-sm font-black text-neutral-900">🐱 跨手機一鍵同步</h2>
+        <button id="closeSyncBtn" type="button" class="text-neutral-600 hover:text-black text-xl font-black leading-none px-1">&times;</button>
+      </div>
+
+      <!-- Step A: PIN Lock -->
+      <form id="syncPinForm" class="space-y-2.5">
+        <p id="syncPinHint" class="text-neutral-700 font-semibold">請輸入同步密碼解鎖跨裝置同步功能：</p>
+        <input id="syncPinInput" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="輸入 4 位數字密碼" class="w-full bg-neutral-50 border-2 border-neutral-900 rounded-xl px-3 py-2.5 text-center text-base font-mono font-black tracking-[0.4em] text-neutral-900 focus:outline-none focus:bg-white select-text" />
+        <p id="syncPinError" class="text-rose-600 font-bold hidden">密碼錯誤，請重新輸入</p>
+        <button type="submit" class="btn-3d w-full py-2.5 rounded-xl bg-gradient-to-b from-amber-200 to-amber-400 text-neutral-900 font-black text-xs">
+          解鎖同步
+        </button>
+      </form>
+
+      <!-- Step B: Unlocked Sync Controls -->
+      <div id="syncPanel" class="hidden space-y-3">
+        <div class="bg-amber-50 border-2 border-neutral-900 rounded-xl p-2.5 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="font-black text-neutral-900">1. 從這支手機分享出去</span>
+            <span id="syncSummary" class="text-[11px] font-bold text-neutral-600"></span>
+          </div>
+          <button id="copySyncUrlBtn" type="button" class="btn-3d w-full py-2 rounded-xl bg-gradient-to-b from-emerald-300 to-emerald-500 text-neutral-900 font-black">
+            🔗 一鍵複製同步網址
+          </button>
+          <p class="text-[11px] text-neutral-600 leading-snug">將複製的網址傳到另一支手機點開，輸入密碼即可同步全部自訂食物與重量。</p>
+        </div>
+
+        <div class="bg-indigo-50 border-2 border-neutral-900 rounded-xl p-2.5 space-y-2">
+          <span class="block font-black text-neutral-900">2. 或在此貼上同步網址／代碼匯入</span>
+          <textarea id="syncImportInput" rows="2" placeholder="貼上從另一支手機複製的同步網址或代碼..." class="w-full bg-white border-2 border-neutral-900 rounded-lg px-2 py-1.5 text-[11px] font-mono text-neutral-900 focus:outline-none resize-none select-text"></textarea>
+          <button id="applySyncImportBtn" type="button" class="btn-3d w-full py-2 rounded-xl bg-gradient-to-b from-indigo-200 to-indigo-400 text-neutral-900 font-black">
+            📥 立即匯入同步
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'work_calorie_calc_v1';
+
+    // 32 項實測食物（完全源自《運動與熱量計算中心》上班中餐 & 夜班上班紀錄）
+    const DEFAULT_FOODS = [
+      // 上班中餐（公司健康午餐 & 7-11 午餐，16 項）
+      { id: 'l1',  cat: 'lunch', name: '藜麥飯',     weight: 150, unit: 'g',  kcal: 240.0, p: 6.2,  f: 2.3,  c: 50.3 },
+      { id: 'l2',  cat: 'lunch', name: '舒肥雞胸',   weight: 140, unit: 'g',  kcal: 161.0, p: 32.6, f: 2.7,  c: 0.0  },
+      { id: 'l3',  cat: 'lunch', name: '豬瘦里肌',   weight: 120, unit: 'g',  kcal: 168.0, p: 25.8, f: 6.0,  c: 0.0  },
+      { id: 'l4',  cat: 'lunch', name: '蒸地瓜',     weight: 50,  unit: 'g',  kcal: 62.0,  p: 0.6,  f: 0.1,  c: 14.4 },
+      { id: 'l5',  cat: 'lunch', name: '蒸馬鈴薯',   weight: 30,  unit: 'g',  kcal: 23.1,  p: 0.8,  f: 0.1,  c: 4.7  },
+      { id: 'l6',  cat: 'lunch', name: '蒸南瓜',     weight: 50,  unit: 'g',  kcal: 24.5,  p: 0.6,  f: 0.1,  c: 5.7  },
+      { id: 'l7',  cat: 'lunch', name: '芋頭',       weight: 50,  unit: 'g',  kcal: 64.0,  p: 1.3,  f: 0.6,  c: 13.2 },
+      { id: 'l8',  cat: 'lunch', name: '秋葵',       weight: 30,  unit: 'g',  kcal: 8.4,   p: 0.6,  f: 0.1,  c: 1.9  },
+      { id: 'l9',  cat: 'lunch', name: '水煮菠菜',   weight: 70,  unit: 'g',  kcal: 15.4,  p: 1.5,  f: 0.1,  c: 2.5  },
+      { id: 'l10', cat: 'lunch', name: '高麗菜',     weight: 50,  unit: 'g',  kcal: 12.5,  p: 0.7,  f: 0.1,  c: 2.9  },
+      { id: 'l11', cat: 'lunch', name: '櫛瓜',       weight: 20,  unit: 'g',  kcal: 3.4,   p: 0.2,  f: 0.1,  c: 0.6  },
+      { id: 'l12', cat: 'lunch', name: '芹菜',       weight: 20,  unit: 'g',  kcal: 3.0,   p: 0.2,  f: 0.0,  c: 0.6  },
+      { id: 'l13', cat: 'lunch', name: '紅蘿蔔',     weight: 20,  unit: 'g',  kcal: 7.4,   p: 0.2,  f: 0.0,  c: 1.7  },
+      { id: 'l14', cat: 'lunch', name: '小黃瓜',     weight: 20,  unit: 'g',  kcal: 3.0,   p: 0.2,  f: 0.0,  c: 0.6  },
+      { id: 'l15', cat: 'lunch', name: '7-11增肌餐', weight: 1,   unit: '份', kcal: 595.0, p: 32.0, f: 20.0, c: 71.0 },
+      { id: 'l16', cat: 'lunch', name: '主廚烤雞餐', weight: 1,   unit: '份', kcal: 414.0, p: 23.0, f: 16.1, c: 44.2 },
+
+      // 夜班上班（夜班第一餐／第二餐主力，10 項）
+      { id: 'n1',  cat: 'night', name: '大成雞胸',   weight: 100, unit: 'g',  kcal: 112.1, p: 22.1, f: 1.7,  c: 2.1  },
+      { id: 'n2',  cat: 'night', name: '桃木燻雞胸', weight: 100, unit: 'g',  kcal: 130.0, p: 23.0, f: 3.0,  c: 2.5  },
+      { id: 'n3',  cat: 'night', name: '香草雞餐盒', weight: 1,   unit: '份', kcal: 360.0, p: 22.8, f: 8.2,  c: 48.7 },
+      { id: 'n4',  cat: 'night', name: '植物乳清',   weight: 40,  unit: 'g',  kcal: 172.8, p: 29.6, f: 5.8,  c: 0.5  },
+      { id: 'n5',  cat: 'night', name: '福樂優格',   weight: 135, unit: 'g',  kcal: 113.0, p: 10.1, f: 4.5,  c: 8.1  },
+      { id: 'n6',  cat: 'night', name: '希臘優格',   weight: 200, unit: 'g',  kcal: 112.8, p: 18.8, f: 0.0,  c: 9.4  },
+      { id: 'n7',  cat: 'night', name: '水煮蛋',     weight: 1,   unit: '顆', kcal: 75.0,  p: 6.5,  f: 5.0,  c: 0.6  },
+      { id: 'n8',  cat: 'night', name: '鮪魚飯糰',   weight: 1,   unit: '個', kcal: 234.0, p: 5.2,  f: 6.9,  c: 37.8 },
+      { id: 'n9',  cat: 'night', name: '紅蝦卵飯糰', weight: 1,   unit: '個', kcal: 214.0, p: 5.3,  f: 7.0,  c: 32.4 },
+      { id: 'n10', cat: 'night', name: '輕滷時蔬',   weight: 1,   unit: '份', kcal: 41.0,  p: 1.7,  f: 1.5,  c: 5.1  },
+
+      // 飲品與水果（6 項）
+      { id: 'd1',  cat: 'drink', name: '無糖豆漿',   weight: 350, unit: 'ml', kcal: 119.0, p: 11.9, f: 6.0,  c: 4.6  },
+      { id: 'd2',  cat: 'drink', name: '纖維可樂',   weight: 300, unit: 'ml', kcal: 11.0,  p: 0.0,  f: 0.0,  c: 5.7  },
+      { id: 'd3',  cat: 'drink', name: '特大冰美式', weight: 1,   unit: '杯', kcal: 20.0,  p: 1.0,  f: 0.0,  c: 3.5  },
+      { id: 'd4',  cat: 'drink', name: '蘋果',       weight: 115, unit: 'g',  kcal: 59.8,  p: 0.3,  f: 0.2,  c: 15.9 },
+      { id: 'd5',  cat: 'drink', name: '珍珠芭樂',   weight: 115, unit: 'g',  kcal: 48.3,  p: 0.8,  f: 0.2,  c: 12.2 },
+      { id: 'd6',  cat: 'drink', name: '小蕃茄',     weight: 108, unit: 'g',  kcal: 39.0,  p: 1.0,  f: 0.2,  c: 8.5  }
+    ];
+
+    const CAT_KEY_STYLE = {
+      lunch: 'key-lunch',
+      night: 'key-night',
+      drink: 'key-drink'
+    };
+
+    let state = {
+      cat: 'all',
+      joinMode: false,    // false = 逐行, true = + 串接
+      lockedTime: null,   // 第一顆按下去即鎖定時間，清空後才恢復跳動
+      customFoods: [],
+      weights: {},        // id -> current edited weight
+      history: []         // { prevText, prevLockedTime, kcal, p, f, c }
+    };
+
+    function loadState() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+        if (Array.isArray(saved.customFoods)) state.customFoods = saved.customFoods;
+        if (saved.weights && typeof saved.weights === 'object') state.weights = saved.weights;
+        if (typeof saved.joinMode === 'boolean') state.joinMode = saved.joinMode;
+      } catch (e) {}
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          customFoods: state.customFoods,
+          weights: state.weights,
+          joinMode: state.joinMode
+        }));
+      } catch (e) {}
+    }
+
+    function allFoods() {
+      return [...DEFAULT_FOODS, ...state.customFoods];
+    }
+
+    function fmtNum(n) {
+      const r = Math.round((Number(n) || 0) * 10) / 10;
+      return Number.isInteger(r) ? String(r) : r.toFixed(1);
+    }
+
+    function nowHHMM() {
+      const d = new Date();
+      return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+    }
+
+    function updateClock() {
+      const el = document.getElementById('liveClock');
+      if (!el) return;
+      if (state.lockedTime) {
+        el.textContent = `🔒 ${state.lockedTime}`;
+        el.className = 'text-xs font-mono font-black text-neutral-900 bg-amber-300 border-2 border-neutral-900 px-2 py-0.5 rounded-lg tabular-nums shrink-0 shadow-[0_2px_0_#171717]';
+      } else {
+        el.textContent = nowHHMM();
+        el.className = 'text-xs font-mono font-extrabold text-neutral-900 bg-neutral-100 border-2 border-neutral-900 px-2 py-0.5 rounded-lg tabular-nums shrink-0 shadow-[0_2px_0_#171717]';
+      }
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('opacity-0');
+      t.classList.add('opacity-100');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        t.classList.remove('opacity-100');
+        t.classList.add('opacity-0');
+      }, 1800);
+    }
+
+    function getWeight(food) {
+      const w = state.weights[food.id];
+      return (w !== undefined && !isNaN(w) && w > 0) ? w : food.weight;
+    }
+
+    function calcMacros(food, w) {
+      const base = food.weight > 0 ? food.weight : 1;
+      const ratio = w / base;
+      return {
+        kcal: Math.round(food.kcal * ratio * 10) / 10,
+        p: Math.round(food.p * ratio * 10) / 10,
+        f: Math.round(food.f * ratio * 10) / 10,
+        c: Math.round(food.c * ratio * 10) / 10
+      };
+    }
+
+    function renderTotals() {
+      const sum = state.history.reduce((acc, item) => {
+        acc.kcal += item.kcal;
+        acc.p += item.p;
+        acc.f += item.f;
+        acc.c += item.c;
+        return acc;
+      }, { kcal: 0, p: 0, f: 0, c: 0 });
+      document.getElementById('totKcal').textContent = fmtNum(sum.kcal);
+      document.getElementById('totP').textContent = fmtNum(sum.p);
+      document.getElementById('totF').textContent = fmtNum(sum.f);
+      document.getElementById('totC').textContent = fmtNum(sum.c);
+    }
+
+    function addFoodEntry(food, btnEl) {
+      const w = getWeight(food);
+      const m = calcMacros(food, w);
+      const area = document.getElementById('outputArea');
+      const prevText = area.value;
+      const prevLockedTime = state.lockedTime;
+      const snippet = `${food.name}${fmtNum(w)}${food.unit} ${fmtNum(m.kcal)}/${fmtNum(m.p)}/${fmtNum(m.f)}/${fmtNum(m.c)}`;
+
+      let nextText = prevText;
+      if (!prevText.trim()) {
+        // 第一顆按下去鎖定時間，只在最開頭出現一次時間
+        if (!state.lockedTime) {
+          state.lockedTime = nowHHMM();
+          updateClock();
+        }
+        nextText = `${state.lockedTime} ${snippet}`;
+      } else {
+        // 後面點的食物不再重複出現時間
+        if (!state.lockedTime) {
+          state.lockedTime = nowHHMM();
+          updateClock();
+        }
+        if (state.joinMode) {
+          nextText = `${prevText.replace(/\s+$/, '')} + ${snippet}`;
+        } else {
+          nextText = `${prevText.replace(/\s+$/, '')}\n${snippet}`;
+        }
+      }
+
+      area.value = nextText;
+      area.scrollTop = area.scrollHeight;
+
+      state.history.push({ prevText, prevLockedTime, kcal: m.kcal, p: m.p, f: m.f, c: m.c });
+      renderTotals();
+
+      if (btnEl) {
+        btnEl.classList.remove('key-flash');
+        void btnEl.offsetWidth;
+        btnEl.classList.add('key-flash');
+      }
+    }
+
+    function renderKeypad() {
+      const grid = document.getElementById('keypadGrid');
+      const list = allFoods().filter(f => state.cat === 'all' || f.cat === state.cat);
+      grid.innerHTML = '';
+
+      list.forEach(food => {
+        const w = getWeight(food);
+        const m = calcMacros(food, w);
+        const colorCls = food.custom ? 'key-custom' : (CAT_KEY_STYLE[food.cat] || 'key-lunch');
+
+        const card = document.createElement('div');
+        card.setAttribute('role', 'button');
+        card.setAttribute('tabindex', '0');
+        card.className = `key-3d ${colorCls} relative flex flex-col justify-between rounded-xl p-1.5 sm:p-2 cursor-pointer min-h-[70px] sm:min-h-[78px]`;
+
+        const topRow = document.createElement('div');
+        topRow.className = 'flex items-start justify-between gap-0.5';
+
+        const nameEl = document.createElement('div');
+        nameEl.className = 'text-[11px] sm:text-xs font-black text-neutral-900 leading-tight break-all';
+        nameEl.textContent = food.name;
+        topRow.appendChild(nameEl);
+
+        if (food.custom) {
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.textContent = '×';
+          delBtn.title = '刪除自訂項目';
+          delBtn.className = 'text-neutral-700 hover:text-rose-700 text-xs font-black leading-none px-0.5 -mr-0.5 -mt-0.5';
+          delBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            state.customFoods = state.customFoods.filter(cf => cf.id !== food.id);
+            delete state.weights[food.id];
+            saveState();
+            renderKeypad();
+            showToast(`已刪除「${food.name}」`);
+          });
+          topRow.appendChild(delBtn);
+        }
+
+        const bottomRow = document.createElement('div');
+        bottomRow.className = 'flex items-center justify-between gap-1 mt-1.5 pt-1 border-t border-neutral-900/20';
+
+        const kcalEl = document.createElement('span');
+        kcalEl.className = 'text-[10px] sm:text-[11px] font-extrabold text-neutral-800 tabular-nums shrink-0';
+        kcalEl.textContent = `${fmtNum(m.kcal)}卡`;
+
+        // Right-side editable weight input
+        const weightWrap = document.createElement('div');
+        weightWrap.className = 'flex items-center bg-white/95 border-[1.5px] border-neutral-900 focus-within:ring-2 focus-within:ring-neutral-900 rounded-md px-1 py-0.5 min-w-0';
+        weightWrap.addEventListener('click', (e) => e.stopPropagation());
+
+        const weightInput = document.createElement('input');
+        weightInput.type = 'number';
+        weightInput.step = 'any';
+        weightInput.min = '0.1';
+        weightInput.value = fmtNum(w);
+        weightInput.setAttribute('aria-label', `${food.name} 重量`);
+        weightInput.className = 'w-7 sm:w-9 bg-transparent text-right text-[10px] sm:text-[11px] font-extrabold text-neutral-900 tabular-nums focus:outline-none select-text';
+        weightInput.addEventListener('focus', () => weightInput.select());
+        weightInput.addEventListener('input', () => {
+          const val = parseFloat(weightInput.value);
+          if (!isNaN(val) && val > 0) {
+            state.weights[food.id] = val;
+            saveState();
+            const updated = calcMacros(food, val);
+            kcalEl.textContent = `${fmtNum(updated.kcal)}卡`;
+          }
+        });
+
+        const unitEl = document.createElement('span');
+        unitEl.className = 'text-[9px] sm:text-[10px] font-bold text-neutral-600 ml-0.5 shrink-0';
+        unitEl.textContent = food.unit;
+
+        weightWrap.appendChild(weightInput);
+        weightWrap.appendChild(unitEl);
+
+        bottomRow.appendChild(kcalEl);
+        bottomRow.appendChild(weightWrap);
+
+        card.appendChild(topRow);
+        card.appendChild(bottomRow);
+
+        card.addEventListener('click', () => addFoodEntry(food, card));
+        card.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            addFoodEntry(food, card);
+          }
+        });
+
+        grid.appendChild(card);
+      });
+    }
+
+    function updateCategoryButtons() {
+      const inactiveMap = {
+        all: 'bg-white text-neutral-900',
+        lunch: 'bg-gradient-to-b from-amber-100 to-amber-300 text-neutral-900',
+        night: 'bg-gradient-to-b from-indigo-100 to-indigo-300 text-neutral-900',
+        drink: 'bg-gradient-to-b from-cyan-100 to-cyan-300 text-neutral-900'
+      };
+      document.querySelectorAll('.cat-btn').forEach(btn => {
+        const active = btn.dataset.cat === state.cat;
+        const base = 'cat-btn shrink-0 text-xs font-extrabold px-3 py-1 rounded-full border-2 border-neutral-900 shadow-[0_2px_0_#171717] transition';
+        if (active) {
+          btn.className = `${base} bg-neutral-900 text-amber-300`;
+        } else {
+          btn.className = `${base} ${inactiveMap[btn.dataset.cat] || 'bg-white text-neutral-900'}`;
+        }
+      });
+    }
+
+    function updateFormatBtn() {
+      document.getElementById('toggleFormatBtn').textContent = state.joinMode ? '格式：+ 串接' : '格式：逐行';
+    }
+
+    function copyOutput() {
+      const area = document.getElementById('outputArea');
+      const text = area.value.trim();
+      if (!text) {
+        showToast('目前沒有內容可複製');
+        return;
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => {
+          showToast('已複製！可直接貼到《運動與熱量計算中心》');
+        }).catch(() => fallbackCopy(area));
+      } else {
+        fallbackCopy(area);
+      }
+    }
+
+    function fallbackCopy(area) {
+      area.focus();
+      area.select();
+      try {
+        document.execCommand('copy');
+        showToast('已複製！可直接貼到《運動與熱量計算中心》');
+      } catch (e) {
+        showToast('請長按文字框全選複製');
+      }
+    }
+
+    function downloadSelfHtml() {
+      const html = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+      const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'index.html';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast('已開始下載 index.html');
+    }
+
+    // Event bindings
+    document.getElementById('categoryBar').addEventListener('click', (e) => {
+      const btn = e.target.closest('.cat-btn');
+      if (!btn) return;
+      state.cat = btn.dataset.cat;
+      updateCategoryButtons();
+      renderKeypad();
+    });
+
+    document.getElementById('toggleFormatBtn').addEventListener('click', () => {
+      state.joinMode = !state.joinMode;
+      saveState();
+      updateFormatBtn();
+      showToast(state.joinMode ? '已切換為「+ 串接」' : '已切換為「逐行顯示」');
+    });
+
+    document.getElementById('undoBtn').addEventListener('click', () => {
+      if (state.history.length === 0) {
+        showToast('沒有可復原的紀錄');
+        return;
+      }
+      const last = state.history.pop();
+      document.getElementById('outputArea').value = last.prevText;
+      state.lockedTime = last.prevLockedTime;
+      updateClock();
+      renderTotals();
+    });
+
+    document.getElementById('clearBtn').addEventListener('click', () => {
+      document.getElementById('outputArea').value = '';
+      state.history = [];
+      state.lockedTime = null;
+      updateClock();
+      renderTotals();
+      showToast('已清空，時間已恢復即時更新');
+    });
+
+    document.getElementById('copyBtn').addEventListener('click', copyOutput);
+
+    // Custom Modal
+    const customModal = document.getElementById('customModal');
+    document.getElementById('openCustomBtn').addEventListener('click', () => {
+      customModal.classList.remove('hidden');
+      customModal.classList.add('flex');
+      document.getElementById('cfName').focus();
+    });
+    document.getElementById('closeCustomBtn').addEventListener('click', () => {
+      customModal.classList.add('hidden');
+      customModal.classList.remove('flex');
+    });
+    customModal.addEventListener('click', (e) => {
+      if (e.target === customModal) {
+        customModal.classList.add('hidden');
+        customModal.classList.remove('flex');
+      }
+    });
+    document.getElementById('customForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = document.getElementById('cfName').value.trim();
+      const cat = document.getElementById('cfCat').value;
+      const weight = parseFloat(document.getElementById('cfWeight').value) || 100;
+      const unit = document.getElementById('cfUnit').value;
+      const kcal = parseFloat(document.getElementById('cfKcal').value) || 0;
+      const p = parseFloat(document.getElementById('cfP').value) || 0;
+      const f = parseFloat(document.getElementById('cfF').value) || 0;
+      const c = parseFloat(document.getElementById('cfC').value) || 0;
+      if (!name) return;
+
+      state.customFoods.push({
+        id: 'c_' + Date.now(),
+        cat,
+        name,
+        weight,
+        unit,
+        kcal,
+        p,
+        f,
+        c,
+        custom: true
+      });
+      saveState();
+      e.target.reset();
+      document.getElementById('cfWeight').value = '100';
+      customModal.classList.add('hidden');
+      customModal.classList.remove('flex');
+      renderKeypad();
+      showToast(`已新增「${name}」`);
+    });
+
+    // PWA Guide Modal
+    const pwaModal = document.getElementById('pwaModal');
+    document.getElementById('openPwaBtn').addEventListener('click', () => {
+      pwaModal.classList.remove('hidden');
+      pwaModal.classList.add('flex');
+    });
+    ['closePwaBtn', 'closePwaBtn2'].forEach(id => {
+      document.getElementById(id).addEventListener('click', () => {
+        pwaModal.classList.add('hidden');
+        pwaModal.classList.remove('flex');
+      });
+    });
+    pwaModal.addEventListener('click', (e) => {
+      if (e.target === pwaModal) {
+        pwaModal.classList.add('hidden');
+        pwaModal.classList.remove('flex');
+      }
+    });
+    document.getElementById('downloadHtmlBtn').addEventListener('click', downloadSelfHtml);
+
+    // Hidden Cat Sync (PIN: 0405)
+    const SYNC_PIN = '0405';
+    let pendingSyncHash = null;
+
+    function encodeSyncPayload(obj) {
+      const json = JSON.stringify(obj);
+      const bytes = new TextEncoder().encode(json);
+      let bin = '';
+      bytes.forEach(b => { bin += String.fromCharCode(b); });
+      return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    }
+
+    function decodeSyncPayload(str) {
+      let raw = (str || '').trim();
+      const idx = raw.indexOf('#sync=');
+      if (idx !== -1) raw = raw.slice(idx + 6);
+      raw = raw.replace(/-/g, '+').replace(/_/g, '/');
+      while (raw.length % 4) raw += '=';
+      const bin = atob(raw);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      const json = new TextDecoder().decode(bytes);
+      return JSON.parse(json);
+    }
+
+    function applySyncData(data) {
+      if (!data || typeof data !== 'object') throw new Error('invalid');
+      if (Array.isArray(data.customFoods)) {
+        state.customFoods = data.customFoods;
+      }
+      if (data.weights && typeof data.weights === 'object') {
+        state.weights = data.weights;
+      }
+      if (typeof data.joinMode === 'boolean') {
+        state.joinMode = data.joinMode;
+      }
+      saveState();
+      updateFormatBtn();
+      renderKeypad();
+    }
+
+    function updateSyncSummary() {
+      const cCount = state.customFoods.length;
+      const wCount = Object.keys(state.weights).length;
+      document.getElementById('syncSummary').textContent = `自訂 ${cCount} 項・重量 ${wCount} 項`;
+    }
+
+    const syncModal = document.getElementById('syncModal');
+    const syncPinForm = document.getElementById('syncPinForm');
+    const syncPinInput = document.getElementById('syncPinInput');
+    const syncPinError = document.getElementById('syncPinError');
+    const syncPinHint = document.getElementById('syncPinHint');
+    const syncPanel = document.getElementById('syncPanel');
+
+    function openSyncModal(incomingHash) {
+      pendingSyncHash = incomingHash || null;
+      syncPinInput.value = '';
+      syncPinError.classList.add('hidden');
+      syncPinForm.classList.remove('hidden');
+      syncPanel.classList.add('hidden');
+      syncPinHint.textContent = pendingSyncHash
+        ? '偵測到跨手機同步資料，請輸入密碼確認匯入：'
+        : '請輸入同步密碼解鎖跨裝置同步功能：';
+      syncModal.classList.remove('hidden');
+      syncModal.classList.add('flex');
+      setTimeout(() => syncPinInput.focus(), 60);
+    }
+
+    function closeSyncModal() {
+      syncModal.classList.add('hidden');
+      syncModal.classList.remove('flex');
+      pendingSyncHash = null;
+    }
+
+    document.getElementById('catSyncBtn').addEventListener('click', () => openSyncModal(null));
+    document.getElementById('closeSyncBtn').addEventListener('click', closeSyncModal);
+    syncModal.addEventListener('click', (e) => {
+      if (e.target === syncModal) closeSyncModal();
+    });
+
+    syncPinForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (syncPinInput.value.trim() !== SYNC_PIN) {
+        syncPinError.classList.remove('hidden');
+        syncPinInput.value = '';
+        syncPinInput.focus();
+        return;
+      }
+      syncPinError.classList.add('hidden');
+      if (pendingSyncHash) {
+        try {
+          const data = decodeSyncPayload(pendingSyncHash);
+          applySyncData(data);
+          try {
+            history.replaceState(null, '', location.pathname + location.search);
+          } catch (err) {}
+          closeSyncModal();
+          showToast(`同步完成！已套用 ${state.customFoods.length} 項自訂食物`);
+          return;
+        } catch (err) {
+          syncPinError.textContent = '同步資料格式有誤，無法匯入';
+          syncPinError.classList.remove('hidden');
+          return;
+        }
+      }
+      syncPinForm.classList.add('hidden');
+      syncPanel.classList.remove('hidden');
+      updateSyncSummary();
+    });
+
+    document.getElementById('copySyncUrlBtn').addEventListener('click', () => {
+      const payload = encodeSyncPayload({
+        customFoods: state.customFoods,
+        weights: state.weights,
+        joinMode: state.joinMode
+      });
+      const base = (location.origin && location.origin !== 'null')
+        ? (location.origin + location.pathname)
+        : 'https://top19830405-maker.github.io/Food-calorie-calculator/';
+      const syncUrl = `${base}#sync=${payload}`;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(syncUrl).then(() => {
+          showToast('已複製同步網址！傳到另一支手機點開即可');
+        }).catch(() => {
+          document.getElementById('syncImportInput').value = syncUrl;
+          document.getElementById('syncImportInput').select();
+          try { document.execCommand('copy'); } catch (e) {}
+          showToast('已複製同步網址！');
+        });
+      } else {
+        document.getElementById('syncImportInput').value = syncUrl;
+        document.getElementById('syncImportInput').select();
+        try { document.execCommand('copy'); } catch (e) {}
+        showToast('已複製同步網址！');
+      }
+    });
+
+    document.getElementById('applySyncImportBtn').addEventListener('click', () => {
+      const val = document.getElementById('syncImportInput').value.trim();
+      if (!val) {
+        showToast('請先貼上同步網址或代碼');
+        return;
+      }
+      try {
+        const data = decodeSyncPayload(val);
+        applySyncData(data);
+        document.getElementById('syncImportInput').value = '';
+        closeSyncModal();
+        showToast(`同步完成！已套用 ${state.customFoods.length} 項自訂食物`);
+      } catch (err) {
+        showToast('同步代碼無效，請確認是否複製完整');
+      }
+    });
+
+    function checkIncomingSyncHash() {
+      if (location.hash && location.hash.startsWith('#sync=')) {
+        openSyncModal(location.hash);
+      }
+    }
+
+    // Init
+    loadState();
+    updateClock();
+    setInterval(updateClock, 1000);
+    updateCategoryButtons();
+    updateFormatBtn();
+    renderKeypad();
+    renderTotals();
+    checkIncomingSyncHash();
+  </script>
+</body>
+</html>
