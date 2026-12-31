@@ -95,7 +95,7 @@
   <header class="shrink-0 bg-white/92 backdrop-blur-xs border-b-[3px] border-neutral-900 px-2.5 pb-2 safe-top shadow-xs">
     <div class="max-w-2xl mx-auto flex items-center justify-between gap-2">
       <div class="flex items-center gap-1.5 sm:gap-2 min-w-0">
-        <div class="w-7 h-7 rounded-lg bg-gradient-to-br from-amber-200 to-amber-400 border-2 border-neutral-900 flex items-center justify-center text-sm shrink-0 shadow-[0_2px_0_#171717]">🐱</div>
+        <button id="catSyncBtn" type="button" aria-label="同步設定" class="w-7 h-7 rounded-lg bg-gradient-to-br from-amber-200 to-amber-400 border-2 border-neutral-900 flex items-center justify-center text-sm shrink-0 shadow-[0_2px_0_#171717] active:translate-y-[1.5px] active:shadow-none transition cursor-pointer">🐱</button>
         <h1 class="text-sm sm:text-base font-black tracking-tight text-neutral-900 truncate">熱量計算機</h1>
         <span id="liveClock" class="text-xs font-mono font-extrabold text-neutral-900 bg-neutral-100 border-2 border-neutral-900 px-2 py-0.5 rounded-lg tabular-nums shrink-0 shadow-[0_2px_0_#171717]">--:--</span>
       </div>
@@ -257,6 +257,48 @@
     </div>
   </div>
 
+  <!-- Hidden Cat Sync Modal (PIN: 0405) -->
+  <div id="syncModal" class="fixed inset-0 z-50 bg-black/55 backdrop-blur-xs hidden items-center justify-center p-4">
+    <div class="bg-white border-[3px] border-neutral-900 shadow-[0_6px_0_#171717] rounded-2xl w-full max-w-sm p-4 space-y-3 text-xs">
+      <div class="flex items-center justify-between">
+        <h2 class="text-sm font-black text-neutral-900">🐱 跨手機一鍵同步</h2>
+        <button id="closeSyncBtn" type="button" class="text-neutral-600 hover:text-black text-xl font-black leading-none px-1">&times;</button>
+      </div>
+
+      <!-- Step A: PIN Lock -->
+      <form id="syncPinForm" class="space-y-2.5">
+        <p id="syncPinHint" class="text-neutral-700 font-semibold">請輸入同步密碼解鎖跨裝置同步功能：</p>
+        <input id="syncPinInput" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="輸入 4 位數字密碼" class="w-full bg-neutral-50 border-2 border-neutral-900 rounded-xl px-3 py-2.5 text-center text-base font-mono font-black tracking-[0.4em] text-neutral-900 focus:outline-none focus:bg-white select-text" />
+        <p id="syncPinError" class="text-rose-600 font-bold hidden">密碼錯誤，請重新輸入</p>
+        <button type="submit" class="btn-3d w-full py-2.5 rounded-xl bg-gradient-to-b from-amber-200 to-amber-400 text-neutral-900 font-black text-xs">
+          解鎖同步
+        </button>
+      </form>
+
+      <!-- Step B: Unlocked Sync Controls -->
+      <div id="syncPanel" class="hidden space-y-3">
+        <div class="bg-amber-50 border-2 border-neutral-900 rounded-xl p-2.5 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="font-black text-neutral-900">1. 從這支手機分享出去</span>
+            <span id="syncSummary" class="text-[11px] font-bold text-neutral-600"></span>
+          </div>
+          <button id="copySyncUrlBtn" type="button" class="btn-3d w-full py-2 rounded-xl bg-gradient-to-b from-emerald-300 to-emerald-500 text-neutral-900 font-black">
+            🔗 一鍵複製同步網址
+          </button>
+          <p class="text-[11px] text-neutral-600 leading-snug">將複製的網址傳到另一支手機點開，輸入密碼即可同步全部自訂食物與重量。</p>
+        </div>
+
+        <div class="bg-indigo-50 border-2 border-neutral-900 rounded-xl p-2.5 space-y-2">
+          <span class="block font-black text-neutral-900">2. 或在此貼上同步網址／代碼匯入</span>
+          <textarea id="syncImportInput" rows="2" placeholder="貼上從另一支手機複製的同步網址或代碼..." class="w-full bg-white border-2 border-neutral-900 rounded-lg px-2 py-1.5 text-[11px] font-mono text-neutral-900 focus:outline-none resize-none select-text"></textarea>
+          <button id="applySyncImportBtn" type="button" class="btn-3d w-full py-2 rounded-xl bg-gradient-to-b from-indigo-200 to-indigo-400 text-neutral-900 font-black">
+            📥 立即匯入同步
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <script>
     const STORAGE_KEY = 'work_calorie_calc_v1';
 
@@ -381,343 +423,4 @@
 
     function calcMacros(food, w) {
       const base = food.weight > 0 ? food.weight : 1;
-      const ratio = w / base;
-      return {
-        kcal: Math.round(food.kcal * ratio * 10) / 10,
-        p: Math.round(food.p * ratio * 10) / 10,
-        f: Math.round(food.f * ratio * 10) / 10,
-        c: Math.round(food.c * ratio * 10) / 10
-      };
-    }
-
-    function renderTotals() {
-      const sum = state.history.reduce((acc, item) => {
-        acc.kcal += item.kcal;
-        acc.p += item.p;
-        acc.f += item.f;
-        acc.c += item.c;
-        return acc;
-      }, { kcal: 0, p: 0, f: 0, c: 0 });
-      document.getElementById('totKcal').textContent = fmtNum(sum.kcal);
-      document.getElementById('totP').textContent = fmtNum(sum.p);
-      document.getElementById('totF').textContent = fmtNum(sum.f);
-      document.getElementById('totC').textContent = fmtNum(sum.c);
-    }
-
-    function addFoodEntry(food, btnEl) {
-      const w = getWeight(food);
-      const m = calcMacros(food, w);
-      const area = document.getElementById('outputArea');
-      const prevText = area.value;
-      const prevLockedTime = state.lockedTime;
-      const snippet = `${food.name}${fmtNum(w)}${food.unit} ${fmtNum(m.kcal)}/${fmtNum(m.p)}/${fmtNum(m.f)}/${fmtNum(m.c)}`;
-
-      let nextText = prevText;
-      if (!prevText.trim()) {
-        if (!state.lockedTime) {
-          state.lockedTime = nowHHMM();
-          updateClock();
-        }
-        nextText = `${state.lockedTime} ${snippet}`;
-      } else {
-        if (!state.lockedTime) {
-          state.lockedTime = nowHHMM();
-          updateClock();
-        }
-        if (state.joinMode) {
-          nextText = `${prevText.replace(/\s+$/, '')} + ${snippet}`;
-        } else {
-          nextText = `${prevText.replace(/\s+$/, '')}\n${snippet}`;
-        }
-      }
-
-      area.value = nextText;
-      area.scrollTop = area.scrollHeight;
-
-      state.history.push({ prevText, prevLockedTime, kcal: m.kcal, p: m.p, f: m.f, c: m.c });
-      renderTotals();
-
-      if (btnEl) {
-        btnEl.classList.remove('key-flash');
-        void btnEl.offsetWidth;
-        btnEl.classList.add('key-flash');
-      }
-    }
-
-    function renderKeypad() {
-      const grid = document.getElementById('keypadGrid');
-      const list = allFoods().filter(f => state.cat === 'all' || f.cat === state.cat);
-      grid.innerHTML = '';
-
-      list.forEach(food => {
-        const w = getWeight(food);
-        const m = calcMacros(food, w);
-        const colorCls = food.custom ? 'key-custom' : (CAT_KEY_STYLE[food.cat] || 'key-lunch');
-
-        const card = document.createElement('div');
-        card.setAttribute('role', 'button');
-        card.setAttribute('tabindex', '0');
-        card.className = `key-3d ${colorCls} relative flex flex-col justify-between rounded-xl p-1.5 sm:p-2 cursor-pointer min-h-[70px] sm:min-h-[78px]`;
-
-        const topRow = document.createElement('div');
-        topRow.className = 'flex items-start justify-between gap-0.5';
-
-        const nameEl = document.createElement('div');
-        nameEl.className = 'text-[11px] sm:text-xs font-black text-neutral-900 leading-tight break-all';
-        nameEl.textContent = food.name;
-        topRow.appendChild(nameEl);
-
-        if (food.custom) {
-          const delBtn = document.createElement('button');
-          delBtn.type = 'button';
-          delBtn.textContent = '×';
-          delBtn.title = '刪除自訂項目';
-          delBtn.className = 'text-neutral-700 hover:text-rose-700 text-xs font-black leading-none px-0.5 -mr-0.5 -mt-0.5';
-          delBtn.addEventListener('click', (e) => {
-            e.stopPropagation();
-            state.customFoods = state.customFoods.filter(cf => cf.id !== food.id);
-            delete state.weights[food.id];
-            saveState();
-            renderKeypad();
-            showToast(`已刪除「${food.name}」`);
-          });
-          topRow.appendChild(delBtn);
-        }
-
-        const bottomRow = document.createElement('div');
-        bottomRow.className = 'flex items-center justify-between gap-1 mt-1.5 pt-1 border-t border-neutral-900/20';
-
-        const kcalEl = document.createElement('span');
-        kcalEl.className = 'text-[10px] sm:text-[11px] font-extrabold text-neutral-800 tabular-nums shrink-0';
-        kcalEl.textContent = `${fmtNum(m.kcal)}卡`;
-
-        const weightWrap = document.createElement('div');
-        weightWrap.className = 'flex items-center bg-white/95 border-[1.5px] border-neutral-900 focus-within:ring-2 focus-within:ring-neutral-900 rounded-md px-1 py-0.5 min-w-0';
-        weightWrap.addEventListener('click', (e) => e.stopPropagation());
-
-        const weightInput = document.createElement('input');
-        weightInput.type = 'number';
-        weightInput.step = 'any';
-        weightInput.min = '0.1';
-        weightInput.value = fmtNum(w);
-        weightInput.setAttribute('aria-label', `${food.name} 重量`);
-        weightInput.className = 'w-7 sm:w-9 bg-transparent text-right text-[10px] sm:text-[11px] font-extrabold text-neutral-900 tabular-nums focus:outline-none select-text';
-        weightInput.addEventListener('focus', () => weightInput.select());
-        weightInput.addEventListener('input', () => {
-          const val = parseFloat(weightInput.value);
-          if (!isNaN(val) && val > 0) {
-            state.weights[food.id] = val;
-            saveState();
-            const updated = calcMacros(food, val);
-            kcalEl.textContent = `${fmtNum(updated.kcal)}卡`;
-          }
-        });
-
-        const unitEl = document.createElement('span');
-        unitEl.className = 'text-[9px] sm:text-[10px] font-bold text-neutral-600 ml-0.5 shrink-0';
-        unitEl.textContent = food.unit;
-
-        weightWrap.appendChild(weightInput);
-        weightWrap.appendChild(unitEl);
-
-        bottomRow.appendChild(kcalEl);
-        bottomRow.appendChild(weightWrap);
-
-        card.appendChild(topRow);
-        card.appendChild(bottomRow);
-
-        card.addEventListener('click', () => addFoodEntry(food, card));
-        card.addEventListener('keydown', (e) => {
-          if (e.key === 'Enter' || e.key === ' ') {
-            e.preventDefault();
-            addFoodEntry(food, card);
-          }
-        });
-
-        grid.appendChild(card);
-      });
-    }
-
-    function updateCategoryButtons() {
-      const inactiveMap = {
-        all: 'bg-white text-neutral-900',
-        lunch: 'bg-gradient-to-b from-amber-100 to-amber-300 text-neutral-900',
-        night: 'bg-gradient-to-b from-indigo-100 to-indigo-300 text-neutral-900',
-        drink: 'bg-gradient-to-b from-cyan-100 to-cyan-300 text-neutral-900'
-      };
-      document.querySelectorAll('.cat-btn').forEach(btn => {
-        const active = btn.dataset.cat === state.cat;
-        const base = 'cat-btn shrink-0 text-xs font-extrabold px-3 py-1 rounded-full border-2 border-neutral-900 shadow-[0_2px_0_#171717] transition';
-        if (active) {
-          btn.className = `${base} bg-neutral-900 text-amber-300`;
-        } else {
-          btn.className = `${base} ${inactiveMap[btn.dataset.cat] || 'bg-white text-neutral-900'}`;
-        }
-      });
-    }
-
-    function updateFormatBtn() {
-      document.getElementById('toggleFormatBtn').textContent = state.joinMode ? '格式：+ 串接' : '格式：逐行';
-    }
-
-    function copyOutput() {
-      const area = document.getElementById('outputArea');
-      const text = area.value.trim();
-      if (!text) {
-        showToast('目前沒有內容可複製');
-        return;
-      }
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text).then(() => {
-          showToast('已複製！可直接貼到《運動與熱量計算中心》');
-        }).catch(() => fallbackCopy(area));
-      } else {
-        fallbackCopy(area);
-      }
-    }
-
-    function fallbackCopy(area) {
-      area.focus();
-      area.select();
-      try {
-        document.execCommand('copy');
-        showToast('已複製！可直接貼到《運動與熱量計算中心》');
-      } catch (e) {
-        showToast('請長按文字框全選複製');
-      }
-    }
-
-    function downloadSelfHtml() {
-      const html = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
-      const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = 'index.html';
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
-      showToast('已開始下載 index.html');
-    }
-
-    // Event bindings
-    document.getElementById('categoryBar').addEventListener('click', (e) => {
-      const btn = e.target.closest('.cat-btn');
-      if (!btn) return;
-      state.cat = btn.dataset.cat;
-      updateCategoryButtons();
-      renderKeypad();
-    });
-
-    document.getElementById('toggleFormatBtn').addEventListener('click', () => {
-      state.joinMode = !state.joinMode;
-      saveState();
-      updateFormatBtn();
-      showToast(state.joinMode ? '已切換為「+ 串接」' : '已切換為「逐行顯示」');
-    });
-
-    document.getElementById('undoBtn').addEventListener('click', () => {
-      if (state.history.length === 0) {
-        showToast('沒有可復原的紀錄');
-        return;
-      }
-      const last = state.history.pop();
-      document.getElementById('outputArea').value = last.prevText;
-      state.lockedTime = last.prevLockedTime;
-      updateClock();
-      renderTotals();
-    });
-
-    document.getElementById('clearBtn').addEventListener('click', () => {
-      document.getElementById('outputArea').value = '';
-      state.history = [];
-      state.lockedTime = null;
-      updateClock();
-      renderTotals();
-      showToast('已清空，時間已恢復即時更新');
-    });
-
-    document.getElementById('copyBtn').addEventListener('click', copyOutput);
-
-    // Custom Modal
-    const customModal = document.getElementById('customModal');
-    document.getElementById('openCustomBtn').addEventListener('click', () => {
-      customModal.classList.remove('hidden');
-      customModal.classList.add('flex');
-      document.getElementById('cfName').focus();
-    });
-    document.getElementById('closeCustomBtn').addEventListener('click', () => {
-      customModal.classList.add('hidden');
-      customModal.classList.remove('flex');
-    });
-    customModal.addEventListener('click', (e) => {
-      if (e.target === customModal) {
-        customModal.classList.add('hidden');
-        customModal.classList.remove('flex');
-      }
-    });
-    document.getElementById('customForm').addEventListener('submit', (e) => {
-      e.preventDefault();
-      const name = document.getElementById('cfName').value.trim();
-      const cat = document.getElementById('cfCat').value;
-      const weight = parseFloat(document.getElementById('cfWeight').value) || 100;
-      const unit = document.getElementById('cfUnit').value;
-      const kcal = parseFloat(document.getElementById('cfKcal').value) || 0;
-      const p = parseFloat(document.getElementById('cfP').value) || 0;
-      const f = parseFloat(document.getElementById('cfF').value) || 0;
-      const c = parseFloat(document.getElementById('cfC').value) || 0;
-      if (!name) return;
-
-      state.customFoods.push({
-        id: 'c_' + Date.now(),
-        cat,
-        name,
-        weight,
-        unit,
-        kcal,
-        p,
-        f,
-        c,
-        custom: true
-      });
-      saveState();
-      e.target.reset();
-      document.getElementById('cfWeight').value = '100';
-      customModal.classList.add('hidden');
-      customModal.classList.remove('flex');
-      renderKeypad();
-      showToast(`已新增「${name}」`);
-    });
-
-    // PWA Guide Modal
-    const pwaModal = document.getElementById('pwaModal');
-    document.getElementById('openPwaBtn').addEventListener('click', () => {
-      pwaModal.classList.remove('hidden');
-      pwaModal.classList.add('flex');
-    });
-    ['closePwaBtn', 'closePwaBtn2'].forEach(id => {
-      document.getElementById(id).addEventListener('click', () => {
-        pwaModal.classList.add('hidden');
-        pwaModal.classList.remove('flex');
-      });
-    });
-    pwaModal.addEventListener('click', (e) => {
-      if (e.target === pwaModal) {
-        pwaModal.classList.add('hidden');
-        pwaModal.classList.remove('flex');
-      }
-    });
-    document.getElementById('downloadHtmlBtn').addEventListener('click', downloadSelfHtml);
-
-    // Init
-    loadState();
-    updateClock();
-    setInterval(updateClock, 1000);
-    updateCategoryButtons();
-    updateFormatBtn();
-    renderKeypad();
-    renderTotals();
-  </script>
-</body>
-</html>
+      const ratio =
