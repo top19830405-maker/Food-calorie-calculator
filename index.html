@@ -9,9 +9,12 @@
   <meta name="apple-mobile-web-app-title" content="熱量計算機" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="theme-color" content="#e5e7eb" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='44' fill='%23fef3c7' stroke='%23171717' stroke-width='12'/%3E%3Cpath d='M48 76 L56 38 L84 62 Q96 58 108 62 L136 38 L144 76 Q156 96 148 124 Q138 152 96 152 Q54 152 44 124 Q36 96 48 76 Z' fill='%23ffffff' stroke='%23171717' stroke-width='10' stroke-linejoin='round'/%3E%3Ccircle cx='76' cy='104' r='7' fill='%23171717'/%3E%3Ccircle cx='116' cy='104' r='7' fill='%23171717'/%3E%3Cpath d='M88 118 Q96 126 104 118' fill='none' stroke='%23171717' stroke-width='7' stroke-linecap='round'/%3E%3C/svg%3E" />
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='44' fill='%23fef3c7' stroke='%23171717' stroke-width='12'/%3E%3Cpath d='M48 76 L56 38 L84 62 Q96 58 108 62 L136 38 L144 76 Q156 96 148 124 Q138 152 96 152 Q54 152 44 124 Q36 96 48 76 Z' fill='%23ffffff' stroke='%23171717' stroke-width='10' stroke-linejoin='round'/%3E%3Ccircle cx='76' cy='104' r='7' fill='%23171717'/%3E%3Ccircle cx='116' cy='104' r='7' fill='%23171717'/%3E%3Cpath d='M88 118 Q96 126 104 118' fill='none' stroke='%23171717' stroke-width='7' stroke-linecap='round'/%3E%3C/svg%3E" />
-  <link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22%E7%86%B1%E9%87%8F%E8%A8%88%E7%AE%97%E6%A9%9F%22%2C%22short_name%22%3A%22%E7%86%B1%E9%87%8F%E8%A8%88%E7%AE%97%E6%A9%9F%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23e5e7eb%22%2C%22theme_color%22%3A%22%23e5e7eb%22%7D" />
+  <link rel="manifest" href="./manifest.json" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
@@ -237,8 +240,8 @@
       </div>
       <div class="space-y-2 text-neutral-700">
         <div class="bg-amber-50 border-2 border-neutral-900 rounded-xl p-2.5">
-          <p class="font-black text-neutral-900 mb-1">步驟 1：取得固定網址</p>
-          <p>按下方「下載網頁檔」存成 <code class="font-bold text-emerald-700 bg-white px-1 rounded border border-neutral-300">index.html</code>，拖進免費靜態空間（如 Cloudflare Pages、Netlify Drop 或 GitHub Pages）即可獲得專屬 HTTPS 網址。</p>
+          <p class="font-black text-neutral-900 mb-1">步驟 1：使用固定網址（自動同步更新）</p>
+          <p>直接用手機開啟 <code class="font-bold text-emerald-700 bg-white px-1 rounded border border-neutral-300 break-all">https://top19830405-maker.github.io/Food-calorie-calculator/</code>。之後只要在 GitHub 修改 <code class="font-bold text-emerald-700 bg-white px-1 rounded border border-neutral-300">index.html</code>，手機主畫面打開就會自動套用最新版，免重新加入！</p>
         </div>
         <div class="bg-cyan-50 border-2 border-neutral-900 rounded-xl p-2.5">
           <p class="font-black text-neutral-900 mb-1">步驟 2：加入手機主畫面</p>
@@ -915,8 +918,98 @@
       }
     }
 
+    // Auto-update detector: when index.html is updated on GitHub Pages,
+    // mobile browsers & Home Screen web apps automatically reload to the latest version.
+    const AUTO_UPDATE_DRAFT_KEY = 'work_calorie_calc_draft_v1';
+    let loadedPageVersion = null;
+    let lastUpdateCheckAt = 0;
+
+    function quickHash(str) {
+      let h = 2166136261;
+      for (let i = 0; i < str.length; i++) {
+        h ^= str.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return (h >>> 0).toString(36) + '_' + str.length;
+    }
+
+    async function fetchRemoteVersion() {
+      const basePath = location.pathname.endsWith('/')
+        ? location.pathname + 'index.html'
+        : location.pathname;
+      const res = await fetch(`${basePath}?_=${Date.now()}`, { cache: 'no-store' });
+      if (!res.ok) return null;
+      const etag = res.headers.get('etag');
+      const lastMod = res.headers.get('last-modified');
+      if (etag || lastMod) return `${etag || ''}|${lastMod || ''}`;
+      const text = await res.text();
+      return quickHash(text);
+    }
+
+    async function checkForAppUpdate(force) {
+      if (location.protocol !== 'http:' && location.protocol !== 'https:') return;
+      const now = Date.now();
+      if (!force && now - lastUpdateCheckAt < 15000) return;
+      lastUpdateCheckAt = now;
+      try {
+        const remoteVer = await fetchRemoteVersion();
+        if (!remoteVer) return;
+        if (!loadedPageVersion) {
+          loadedPageVersion = remoteVer;
+          return;
+        }
+        if (remoteVer !== loadedPageVersion) {
+          try {
+            sessionStorage.setItem(AUTO_UPDATE_DRAFT_KEY, JSON.stringify({
+              text: document.getElementById('outputArea').value,
+              lockedTime: state.lockedTime,
+              history: state.history
+            }));
+          } catch (e) {}
+          const params = new URLSearchParams(location.search);
+          params.set('_upd', String(Date.now()));
+          location.replace(`${location.pathname}?${params.toString()}${location.hash}`);
+        }
+      } catch (e) {}
+    }
+
+    function restoreAutoUpdateDraft() {
+      try {
+        const params = new URLSearchParams(location.search);
+        if (params.has('_upd')) {
+          params.delete('_upd');
+          const qs = params.toString();
+          history.replaceState(null, '', location.pathname + (qs ? '?' + qs : '') + location.hash);
+        }
+        const raw = sessionStorage.getItem(AUTO_UPDATE_DRAFT_KEY);
+        if (raw) {
+          sessionStorage.removeItem(AUTO_UPDATE_DRAFT_KEY);
+          const draft = JSON.parse(raw);
+          if (draft && typeof draft.text === 'string') {
+            document.getElementById('outputArea').value = draft.text;
+          }
+          if (draft && draft.lockedTime) {
+            state.lockedTime = draft.lockedTime;
+          }
+          if (draft && Array.isArray(draft.history)) {
+            state.history = draft.history;
+          }
+          showToast('✨ 已自動更新至最新版本');
+        }
+      } catch (e) {}
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') checkForAppUpdate(false);
+    });
+    window.addEventListener('pageshow', (e) => {
+      if (e.persisted) checkForAppUpdate(true);
+    });
+    window.addEventListener('focus', () => checkForAppUpdate(false));
+
     // Init
     loadState();
+    restoreAutoUpdateDraft();
     updateClock();
     setInterval(updateClock, 1000);
     updateCategoryButtons();
@@ -924,6 +1017,7 @@
     renderKeypad();
     renderTotals();
     checkIncomingSyncHash();
+    checkForAppUpdate(true);
   </script>
 </body>
 </html>
