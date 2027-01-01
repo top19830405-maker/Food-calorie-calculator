@@ -305,7 +305,7 @@
   <script>
     const STORAGE_KEY = 'work_calorie_calc_v1';
 
-    // 32 項實測食物（完全源自《運動與熱量計算中心》上班中餐 & 夜班上班紀錄）
+    // 34 項實測食物（完全源自《運動與熱量計算中心》上班中餐 & 夜班上班紀錄）
     const DEFAULT_FOODS = [
       // 上班中餐（公司健康午餐 & 7-11 午餐，16 項）
       { id: 'l1',  cat: 'lunch', name: '藜麥飯',     weight: 150, unit: 'g',  kcal: 240.0, p: 6.2,  f: 2.3,  c: 50.3 },
@@ -325,7 +325,7 @@
       { id: 'l15', cat: 'lunch', name: '7-11增肌餐', weight: 1,   unit: '份', kcal: 595.0, p: 32.0, f: 20.0, c: 71.0 },
       { id: 'l16', cat: 'lunch', name: '主廚烤雞餐', weight: 1,   unit: '份', kcal: 414.0, p: 23.0, f: 16.1, c: 44.2 },
 
-      // 夜班上班（夜班第一餐／第二餐主力，10 項）
+      // 夜班上班（夜班第一餐／第二餐主力，11 項）
       { id: 'n1',  cat: 'night', name: '大成雞胸',   weight: 100, unit: 'g',  kcal: 112.1, p: 22.1, f: 1.7,  c: 2.1  },
       { id: 'n2',  cat: 'night', name: '桃木燻雞胸', weight: 100, unit: 'g',  kcal: 130.0, p: 23.0, f: 3.0,  c: 2.5  },
       { id: 'n3',  cat: 'night', name: '香草雞餐盒', weight: 1,   unit: '份', kcal: 360.0, p: 22.8, f: 8.2,  c: 48.7 },
@@ -336,14 +336,16 @@
       { id: 'n8',  cat: 'night', name: '鮪魚飯糰',   weight: 1,   unit: '個', kcal: 234.0, p: 5.2,  f: 6.9,  c: 37.8 },
       { id: 'n9',  cat: 'night', name: '紅蝦卵飯糰', weight: 1,   unit: '個', kcal: 214.0, p: 5.3,  f: 7.0,  c: 32.4 },
       { id: 'n10', cat: 'night', name: '輕滷時蔬',   weight: 1,   unit: '份', kcal: 41.0,  p: 1.7,  f: 1.5,  c: 5.1  },
+      { id: 'n11', cat: 'night', name: '麥克雞塊',   weight: 2,   unit: '塊', kcal: 88.8,  p: 5.3,  f: 5.6,  c: 4.4  },
 
-      // 飲品與水果（6 項）
-      { id: 'd1',  cat: 'drink', name: '無糖豆漿',   weight: 350, unit: 'ml', kcal: 119.0, p: 11.9, f: 6.0,  c: 4.6  },
-      { id: 'd2',  cat: 'drink', name: '纖維可樂',   weight: 300, unit: 'ml', kcal: 11.0,  p: 0.0,  f: 0.0,  c: 5.7  },
-      { id: 'd3',  cat: 'drink', name: '特大冰美式', weight: 1,   unit: '杯', kcal: 20.0,  p: 1.0,  f: 0.0,  c: 3.5  },
-      { id: 'd4',  cat: 'drink', name: '蘋果',       weight: 115, unit: 'g',  kcal: 59.8,  p: 0.3,  f: 0.2,  c: 15.9 },
-      { id: 'd5',  cat: 'drink', name: '珍珠芭樂',   weight: 115, unit: 'g',  kcal: 48.3,  p: 0.8,  f: 0.2,  c: 12.2 },
-      { id: 'd6',  cat: 'drink', name: '小蕃茄',     weight: 108, unit: 'g',  kcal: 39.0,  p: 1.0,  f: 0.2,  c: 8.5  }
+      // 飲品與水果（7 項）
+      { id: 'd1',  cat: 'drink', name: '無糖豆漿',     weight: 350, unit: 'ml', kcal: 119.0, p: 11.9, f: 6.0,  c: 4.6  },
+      { id: 'd7',  cat: 'drink', name: '高纖無糖豆漿', weight: 400, unit: 'ml', kcal: 167.4, p: 15.0, f: 7.6,  c: 14.0 },
+      { id: 'd2',  cat: 'drink', name: '纖維可樂',     weight: 300, unit: 'ml', kcal: 11.0,  p: 0.0,  f: 0.0,  c: 5.7  },
+      { id: 'd3',  cat: 'drink', name: '特大冰美式',   weight: 1,   unit: '杯', kcal: 20.0,  p: 1.0,  f: 0.0,  c: 3.5  },
+      { id: 'd4',  cat: 'drink', name: '蘋果',         weight: 115, unit: 'g',  kcal: 59.8,  p: 0.3,  f: 0.2,  c: 15.9 },
+      { id: 'd5',  cat: 'drink', name: '珍珠芭樂',     weight: 115, unit: 'g',  kcal: 48.3,  p: 0.8,  f: 0.2,  c: 12.2 },
+      { id: 'd6',  cat: 'drink', name: '小蕃茄',       weight: 108, unit: 'g',  kcal: 39.0,  p: 1.0,  f: 0.2,  c: 8.5  }
     ];
 
     const CAT_KEY_STYLE = {
