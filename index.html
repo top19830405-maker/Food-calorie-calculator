@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>熱量計算機｜上班中餐 & 夜班專用</title>
+  <title>熱量計算機｜日常飲食專用</title>
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="熱量計算機" />
@@ -54,11 +54,11 @@
     }
 
     /* 依分類的漸層色彩 */
-    .key-lunch {
+    .key-protein {
       background: linear-gradient(165deg, #fffbeb 0%, #fde68a 52%, #fbbf24 100%);
     }
-    .key-night {
-      background: linear-gradient(165deg, #eef2ff 0%, #c7d2fe 52%, #a5b4fc 100%);
+    .key-carbveg {
+      background: linear-gradient(165deg, #f0fdf4 0%, #bbf7d0 52%, #86efac 100%);
     }
     .key-drink {
       background: linear-gradient(165deg, #ecfeff 0%, #a5f3fc 52%, #67e8f9 100%);
@@ -115,8 +115,8 @@
     <!-- Category Filter Bar -->
     <div id="categoryBar" class="max-w-2xl mx-auto flex items-center gap-1.5 mt-2 overflow-x-auto no-scrollbar pb-0.5">
       <button type="button" data-cat="all" class="cat-btn shrink-0 text-xs font-extrabold px-3 py-1 rounded-full border-2 border-neutral-900 shadow-[0_2px_0_#171717] transition bg-neutral-900 text-white">全部</button>
-      <button type="button" data-cat="lunch" class="cat-btn shrink-0 text-xs font-extrabold px-3 py-1 rounded-full border-2 border-neutral-900 shadow-[0_2px_0_#171717] transition bg-gradient-to-b from-amber-100 to-amber-300 text-neutral-900">☀️ 上班中餐</button>
-      <button type="button" data-cat="night" class="cat-btn shrink-0 text-xs font-extrabold px-3 py-1 rounded-full border-2 border-neutral-900 shadow-[0_2px_0_#171717] transition bg-gradient-to-b from-indigo-100 to-indigo-300 text-neutral-900">🌙 夜班上班</button>
+      <button type="button" data-cat="protein" class="cat-btn shrink-0 text-xs font-extrabold px-3 py-1 rounded-full border-2 border-neutral-900 shadow-[0_2px_0_#171717] transition bg-gradient-to-b from-amber-100 to-amber-300 text-neutral-900">🥩 蛋白主餐</button>
+      <button type="button" data-cat="carbveg" class="cat-btn shrink-0 text-xs font-extrabold px-3 py-1 rounded-full border-2 border-neutral-900 shadow-[0_2px_0_#171717] transition bg-gradient-to-b from-emerald-100 to-emerald-300 text-neutral-900">🥦 澱粉蔬菜</button>
       <button type="button" data-cat="drink" class="cat-btn shrink-0 text-xs font-extrabold px-3 py-1 rounded-full border-2 border-neutral-900 shadow-[0_2px_0_#171717] transition bg-gradient-to-b from-cyan-100 to-cyan-300 text-neutral-900">🥤 飲品水果</button>
     </div>
   </header>
@@ -185,8 +185,8 @@
           <div>
             <label class="block text-neutral-700 font-bold mb-1">分類</label>
             <select id="cfCat" class="w-full bg-neutral-50 border-2 border-neutral-900 rounded-lg px-2 py-2 text-neutral-900 font-semibold focus:outline-none">
-              <option value="lunch">上班中餐</option>
-              <option value="night">夜班上班</option>
+              <option value="protein">蛋白主餐</option>
+              <option value="carbveg">澱粉蔬菜</option>
               <option value="drink">飲品水果</option>
             </select>
           </div>
@@ -305,54 +305,60 @@
   <script>
     const STORAGE_KEY = 'work_calorie_calc_v1';
 
-    // 34 項實測食物（完全源自《運動與熱量計算中心》上班中餐 & 夜班上班紀錄）
+    // 34 項實測食物（依食物特性分為：蛋白主餐、澱粉蔬菜、飲品水果）
     const DEFAULT_FOODS = [
-      // 上班中餐（公司健康午餐 & 7-11 午餐，16 項）
-      { id: 'l1',  cat: 'lunch', name: '藜麥飯',     weight: 150, unit: 'g',  kcal: 240.0, p: 6.2,  f: 2.3,  c: 50.3 },
-      { id: 'l2',  cat: 'lunch', name: '舒肥雞胸',   weight: 140, unit: 'g',  kcal: 161.0, p: 32.6, f: 2.7,  c: 0.0  },
-      { id: 'l3',  cat: 'lunch', name: '豬瘦里肌',   weight: 120, unit: 'g',  kcal: 168.0, p: 25.8, f: 6.0,  c: 0.0  },
-      { id: 'l4',  cat: 'lunch', name: '蒸地瓜',     weight: 50,  unit: 'g',  kcal: 62.0,  p: 0.6,  f: 0.1,  c: 14.4 },
-      { id: 'l5',  cat: 'lunch', name: '蒸馬鈴薯',   weight: 30,  unit: 'g',  kcal: 23.1,  p: 0.8,  f: 0.1,  c: 4.7  },
-      { id: 'l6',  cat: 'lunch', name: '蒸南瓜',     weight: 50,  unit: 'g',  kcal: 24.5,  p: 0.6,  f: 0.1,  c: 5.7  },
-      { id: 'l7',  cat: 'lunch', name: '芋頭',       weight: 50,  unit: 'g',  kcal: 64.0,  p: 1.3,  f: 0.6,  c: 13.2 },
-      { id: 'l8',  cat: 'lunch', name: '秋葵',       weight: 30,  unit: 'g',  kcal: 8.4,   p: 0.6,  f: 0.1,  c: 1.9  },
-      { id: 'l9',  cat: 'lunch', name: '水煮菠菜',   weight: 70,  unit: 'g',  kcal: 15.4,  p: 1.5,  f: 0.1,  c: 2.5  },
-      { id: 'l10', cat: 'lunch', name: '高麗菜',     weight: 50,  unit: 'g',  kcal: 12.5,  p: 0.7,  f: 0.1,  c: 2.9  },
-      { id: 'l11', cat: 'lunch', name: '櫛瓜',       weight: 20,  unit: 'g',  kcal: 3.4,   p: 0.2,  f: 0.1,  c: 0.6  },
-      { id: 'l12', cat: 'lunch', name: '芹菜',       weight: 20,  unit: 'g',  kcal: 3.0,   p: 0.2,  f: 0.0,  c: 0.6  },
-      { id: 'l13', cat: 'lunch', name: '紅蘿蔔',     weight: 20,  unit: 'g',  kcal: 7.4,   p: 0.2,  f: 0.0,  c: 1.7  },
-      { id: 'l14', cat: 'lunch', name: '小黃瓜',     weight: 20,  unit: 'g',  kcal: 3.0,   p: 0.2,  f: 0.0,  c: 0.6  },
-      { id: 'l15', cat: 'lunch', name: '7-11增肌餐', weight: 1,   unit: '份', kcal: 595.0, p: 32.0, f: 20.0, c: 71.0 },
-      { id: 'l16', cat: 'lunch', name: '主廚烤雞餐', weight: 1,   unit: '份', kcal: 414.0, p: 23.0, f: 16.1, c: 44.2 },
+      // 🥩 蛋白主餐（肉蛋、乳清優格、主餐餐盒，12 項）
+      { id: 'l2',  cat: 'protein', name: '舒肥雞胸',     weight: 140, unit: 'g',  kcal: 161.0, p: 32.6, f: 2.7,  c: 0.0  },
+      { id: 'l3',  cat: 'protein', name: '豬瘦里肌',     weight: 120, unit: 'g',  kcal: 168.0, p: 25.8, f: 6.0,  c: 0.0  },
+      { id: 'n1',  cat: 'protein', name: '大成雞胸',     weight: 100, unit: 'g',  kcal: 112.1, p: 22.1, f: 1.7,  c: 2.1  },
+      { id: 'n2',  cat: 'protein', name: '桃木燻雞胸',   weight: 100, unit: 'g',  kcal: 130.0, p: 23.0, f: 3.0,  c: 2.5  },
+      { id: 'n7',  cat: 'protein', name: '水煮蛋',       weight: 1,   unit: '顆', kcal: 75.0,  p: 6.5,  f: 5.0,  c: 0.6  },
+      { id: 'n11', cat: 'protein', name: '麥克雞塊',     weight: 2,   unit: '塊', kcal: 88.8,  p: 5.3,  f: 5.6,  c: 4.4  },
+      { id: 'n4',  cat: 'protein', name: '樂維根植物乳清', weight: 40, unit: 'g', kcal: 172.8, p: 29.6, f: 5.8,  c: 0.5  },
+      { id: 'n5',  cat: 'protein', name: '福樂優格',     weight: 135, unit: 'g',  kcal: 113.0, p: 10.1, f: 4.5,  c: 8.1  },
+      { id: 'n6',  cat: 'protein', name: '希臘優格',     weight: 200, unit: 'g',  kcal: 112.8, p: 18.8, f: 0.0,  c: 9.4  },
+      { id: 'l15', cat: 'protein', name: '7-11增肌餐',   weight: 1,   unit: '份', kcal: 595.0, p: 32.0, f: 20.0, c: 71.0 },
+      { id: 'l16', cat: 'protein', name: '主廚烤雞餐',   weight: 1,   unit: '份', kcal: 414.0, p: 23.0, f: 16.1, c: 44.2 },
+      { id: 'n3',  cat: 'protein', name: '香草雞餐盒',   weight: 1,   unit: '份', kcal: 360.0, p: 22.8, f: 8.2,  c: 48.7 },
 
-      // 夜班上班（夜班第一餐／第二餐主力，11 項）
-      { id: 'n1',  cat: 'night', name: '大成雞胸',   weight: 100, unit: 'g',  kcal: 112.1, p: 22.1, f: 1.7,  c: 2.1  },
-      { id: 'n2',  cat: 'night', name: '桃木燻雞胸', weight: 100, unit: 'g',  kcal: 130.0, p: 23.0, f: 3.0,  c: 2.5  },
-      { id: 'n3',  cat: 'night', name: '香草雞餐盒', weight: 1,   unit: '份', kcal: 360.0, p: 22.8, f: 8.2,  c: 48.7 },
-      { id: 'n4',  cat: 'night', name: '植物乳清',   weight: 40,  unit: 'g',  kcal: 172.8, p: 29.6, f: 5.8,  c: 0.5  },
-      { id: 'n5',  cat: 'night', name: '福樂優格',   weight: 135, unit: 'g',  kcal: 113.0, p: 10.1, f: 4.5,  c: 8.1  },
-      { id: 'n6',  cat: 'night', name: '希臘優格',   weight: 200, unit: 'g',  kcal: 112.8, p: 18.8, f: 0.0,  c: 9.4  },
-      { id: 'n7',  cat: 'night', name: '水煮蛋',     weight: 1,   unit: '顆', kcal: 75.0,  p: 6.5,  f: 5.0,  c: 0.6  },
-      { id: 'n8',  cat: 'night', name: '鮪魚飯糰',   weight: 1,   unit: '個', kcal: 234.0, p: 5.2,  f: 6.9,  c: 37.8 },
-      { id: 'n9',  cat: 'night', name: '紅蝦卵飯糰', weight: 1,   unit: '個', kcal: 214.0, p: 5.3,  f: 7.0,  c: 32.4 },
-      { id: 'n10', cat: 'night', name: '輕滷時蔬',   weight: 1,   unit: '份', kcal: 41.0,  p: 1.7,  f: 1.5,  c: 5.1  },
-      { id: 'n11', cat: 'night', name: '麥克雞塊',   weight: 2,   unit: '塊', kcal: 88.8,  p: 5.3,  f: 5.6,  c: 4.4  },
+      // 🥦 澱粉蔬菜（主食澱粉、飯糰、各式蔬菜，15 項）
+      { id: 'l1',  cat: 'carbveg', name: '藜麥飯',       weight: 150, unit: 'g',  kcal: 240.0, p: 6.2,  f: 2.3,  c: 50.3 },
+      { id: 'l4',  cat: 'carbveg', name: '蒸地瓜',       weight: 50,  unit: 'g',  kcal: 62.0,  p: 0.6,  f: 0.1,  c: 14.4 },
+      { id: 'l5',  cat: 'carbveg', name: '蒸馬鈴薯',     weight: 30,  unit: 'g',  kcal: 23.1,  p: 0.8,  f: 0.1,  c: 4.7  },
+      { id: 'l6',  cat: 'carbveg', name: '蒸南瓜',       weight: 50,  unit: 'g',  kcal: 24.5,  p: 0.6,  f: 0.1,  c: 5.7  },
+      { id: 'l7',  cat: 'carbveg', name: '芋頭',         weight: 50,  unit: 'g',  kcal: 64.0,  p: 1.3,  f: 0.6,  c: 13.2 },
+      { id: 'n8',  cat: 'carbveg', name: '鮪魚飯糰',     weight: 1,   unit: '個', kcal: 234.0, p: 5.2,  f: 6.9,  c: 37.8 },
+      { id: 'n9',  cat: 'carbveg', name: '紅蝦卵飯糰',   weight: 1,   unit: '個', kcal: 214.0, p: 5.3,  f: 7.0,  c: 32.4 },
+      { id: 'l8',  cat: 'carbveg', name: '秋葵',         weight: 30,  unit: 'g',  kcal: 8.4,   p: 0.6,  f: 0.1,  c: 1.9  },
+      { id: 'l9',  cat: 'carbveg', name: '水煮菠菜',     weight: 70,  unit: 'g',  kcal: 15.4,  p: 1.5,  f: 0.1,  c: 2.5  },
+      { id: 'l10', cat: 'carbveg', name: '高麗菜',       weight: 50,  unit: 'g',  kcal: 12.5,  p: 0.7,  f: 0.1,  c: 2.9  },
+      { id: 'l11', cat: 'carbveg', name: '櫛瓜',         weight: 20,  unit: 'g',  kcal: 3.4,   p: 0.2,  f: 0.1,  c: 0.6  },
+      { id: 'l12', cat: 'carbveg', name: '芹菜',         weight: 20,  unit: 'g',  kcal: 3.0,   p: 0.2,  f: 0.0,  c: 0.6  },
+      { id: 'l13', cat: 'carbveg', name: '紅蘿蔔',       weight: 20,  unit: 'g',  kcal: 7.4,   p: 0.2,  f: 0.0,  c: 1.7  },
+      { id: 'l14', cat: 'carbveg', name: '小黃瓜',       weight: 20,  unit: 'g',  kcal: 3.0,   p: 0.2,  f: 0.0,  c: 0.6  },
+      { id: 'n10', cat: 'carbveg', name: '輕滷時蔬',     weight: 1,   unit: '份', kcal: 41.0,  p: 1.7,  f: 1.5,  c: 5.1  },
 
-      // 飲品與水果（7 項）
-      { id: 'd1',  cat: 'drink', name: '無糖豆漿',     weight: 350, unit: 'ml', kcal: 119.0, p: 11.9, f: 6.0,  c: 4.6  },
-      { id: 'd7',  cat: 'drink', name: '高纖無糖豆漿', weight: 400, unit: 'ml', kcal: 167.4, p: 15.0, f: 7.6,  c: 14.0 },
-      { id: 'd2',  cat: 'drink', name: '纖維可樂',     weight: 300, unit: 'ml', kcal: 11.0,  p: 0.0,  f: 0.0,  c: 5.7  },
-      { id: 'd3',  cat: 'drink', name: '特大冰美式',   weight: 1,   unit: '杯', kcal: 20.0,  p: 1.0,  f: 0.0,  c: 3.5  },
-      { id: 'd4',  cat: 'drink', name: '蘋果',         weight: 115, unit: 'g',  kcal: 59.8,  p: 0.3,  f: 0.2,  c: 15.9 },
-      { id: 'd5',  cat: 'drink', name: '珍珠芭樂',     weight: 115, unit: 'g',  kcal: 48.3,  p: 0.8,  f: 0.2,  c: 12.2 },
-      { id: 'd6',  cat: 'drink', name: '小蕃茄',       weight: 108, unit: 'g',  kcal: 39.0,  p: 1.0,  f: 0.2,  c: 8.5  }
+      // 🥤 飲品水果（7 項）
+      { id: 'd1',  cat: 'drink',   name: '無糖豆漿',     weight: 350, unit: 'ml', kcal: 119.0, p: 11.9, f: 6.0,  c: 4.6  },
+      { id: 'd7',  cat: 'drink',   name: '高纖無糖豆漿', weight: 400, unit: 'ml', kcal: 167.4, p: 15.0, f: 7.6,  c: 14.0 },
+      { id: 'd2',  cat: 'drink',   name: '纖維可樂',     weight: 300, unit: 'ml', kcal: 11.0,  p: 0.0,  f: 0.0,  c: 5.7  },
+      { id: 'd3',  cat: 'drink',   name: '特大冰美式',   weight: 1,   unit: '杯', kcal: 20.0,  p: 1.0,  f: 0.0,  c: 3.5  },
+      { id: 'd4',  cat: 'drink',   name: '蘋果',         weight: 115, unit: 'g',  kcal: 59.8,  p: 0.3,  f: 0.2,  c: 15.9 },
+      { id: 'd5',  cat: 'drink',   name: '珍珠芭樂',     weight: 115, unit: 'g',  kcal: 48.3,  p: 0.8,  f: 0.2,  c: 12.2 },
+      { id: 'd6',  cat: 'drink',   name: '小蕃茄',       weight: 108, unit: 'g',  kcal: 39.0,  p: 1.0,  f: 0.2,  c: 8.5  }
     ];
 
     const CAT_KEY_STYLE = {
-      lunch: 'key-lunch',
-      night: 'key-night',
+      protein: 'key-protein',
+      carbveg: 'key-carbveg',
       drink: 'key-drink'
     };
+
+    function normalizeCat(cat) {
+      if (cat === 'lunch') return 'protein';
+      if (cat === 'night') return 'carbveg';
+      return cat;
+    }
 
     let state = {
       cat: 'all',
@@ -366,7 +372,9 @@
     function loadState() {
       try {
         const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
-        if (Array.isArray(saved.customFoods)) state.customFoods = saved.customFoods;
+        if (Array.isArray(saved.customFoods)) {
+          state.customFoods = saved.customFoods.map(cf => ({ ...cf, cat: normalizeCat(cf.cat) }));
+        }
         if (saved.weights && typeof saved.weights === 'object') state.weights = saved.weights;
         if (typeof saved.joinMode === 'boolean') state.joinMode = saved.joinMode;
       } catch (e) {}
@@ -501,7 +509,7 @@
       list.forEach(food => {
         const w = getWeight(food);
         const m = calcMacros(food, w);
-        const colorCls = food.custom ? 'key-custom' : (CAT_KEY_STYLE[food.cat] || 'key-lunch');
+        const colorCls = food.custom ? 'key-custom' : (CAT_KEY_STYLE[food.cat] || 'key-protein');
 
         const card = document.createElement('div');
         card.setAttribute('role', 'button');
@@ -591,8 +599,8 @@
     function updateCategoryButtons() {
       const inactiveMap = {
         all: 'bg-white text-neutral-900',
-        lunch: 'bg-gradient-to-b from-amber-100 to-amber-300 text-neutral-900',
-        night: 'bg-gradient-to-b from-indigo-100 to-indigo-300 text-neutral-900',
+        protein: 'bg-gradient-to-b from-amber-100 to-amber-300 text-neutral-900',
+        carbveg: 'bg-gradient-to-b from-emerald-100 to-emerald-300 text-neutral-900',
         drink: 'bg-gradient-to-b from-cyan-100 to-cyan-300 text-neutral-900'
       };
       document.querySelectorAll('.cat-btn').forEach(btn => {
@@ -788,7 +796,7 @@
     function applySyncData(data) {
       if (!data || typeof data !== 'object') throw new Error('invalid');
       if (Array.isArray(data.customFoods)) {
-        state.customFoods = data.customFoods;
+        state.customFoods = data.customFoods.map(cf => ({ ...cf, cat: normalizeCat(cf.cat) }));
       }
       if (data.weights && typeof data.weights === 'object') {
         state.weights = data.weights;
