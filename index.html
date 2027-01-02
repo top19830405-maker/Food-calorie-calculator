@@ -305,7 +305,7 @@
   <script>
     const STORAGE_KEY = 'work_calorie_calc_v1';
 
-    // 34 項實測食物（依食物特性分為：蛋白主餐、澱粉蔬菜、飲品水果）
+    // 35 項實測食物（依食物特性分為：蛋白主餐、澱粉蔬菜、飲品水果）
     const DEFAULT_FOODS = [
       // 🥩 蛋白主餐（肉蛋、乳清優格、主餐餐盒，12 項）
       { id: 'l2',  cat: 'protein', name: '舒肥雞胸',     weight: 140, unit: 'g',  kcal: 161.0, p: 32.6, f: 2.7,  c: 0.0  },
@@ -321,7 +321,7 @@
       { id: 'l16', cat: 'protein', name: '主廚烤雞餐',   weight: 1,   unit: '份', kcal: 414.0, p: 23.0, f: 16.1, c: 44.2 },
       { id: 'n3',  cat: 'protein', name: '香草雞餐盒',   weight: 1,   unit: '份', kcal: 360.0, p: 22.8, f: 8.2,  c: 48.7 },
 
-      // 🥦 澱粉蔬菜（主食澱粉、飯糰、各式蔬菜，15 項）
+      // 🥦 澱粉蔬菜（主食澱粉、飯糰、各式蔬菜，16 項）
       { id: 'l1',  cat: 'carbveg', name: '藜麥飯',       weight: 150, unit: 'g',  kcal: 240.0, p: 6.2,  f: 2.3,  c: 50.3 },
       { id: 'l4',  cat: 'carbveg', name: '蒸地瓜',       weight: 50,  unit: 'g',  kcal: 62.0,  p: 0.6,  f: 0.1,  c: 14.4 },
       { id: 'l5',  cat: 'carbveg', name: '蒸馬鈴薯',     weight: 30,  unit: 'g',  kcal: 23.1,  p: 0.8,  f: 0.1,  c: 4.7  },
@@ -329,6 +329,7 @@
       { id: 'l7',  cat: 'carbveg', name: '芋頭',         weight: 50,  unit: 'g',  kcal: 64.0,  p: 1.3,  f: 0.6,  c: 13.2 },
       { id: 'n8',  cat: 'carbveg', name: '鮪魚飯糰',     weight: 1,   unit: '個', kcal: 234.0, p: 5.2,  f: 6.9,  c: 37.8 },
       { id: 'n9',  cat: 'carbveg', name: '紅蝦卵飯糰',   weight: 1,   unit: '個', kcal: 214.0, p: 5.3,  f: 7.0,  c: 32.4 },
+      { id: 'cv1', cat: 'carbveg', name: '厚皮小籠包',   weight: 4,   unit: '顆', kcal: 460.0, p: 16.0, f: 18.0, c: 56.0 },
       { id: 'l8',  cat: 'carbveg', name: '秋葵',         weight: 30,  unit: 'g',  kcal: 8.4,   p: 0.6,  f: 0.1,  c: 1.9  },
       { id: 'l9',  cat: 'carbveg', name: '水煮菠菜',     weight: 70,  unit: 'g',  kcal: 15.4,  p: 1.5,  f: 0.1,  c: 2.5  },
       { id: 'l10', cat: 'carbveg', name: '高麗菜',       weight: 50,  unit: 'g',  kcal: 12.5,  p: 0.7,  f: 0.1,  c: 2.9  },
